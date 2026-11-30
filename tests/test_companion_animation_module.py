@@ -99,6 +99,14 @@ class CompanionAnimationModuleTests(unittest.TestCase):
         self.assertIn('state.worldInterest == "Flowers" and 16', ANIMATION)
         self.assertIn('elseif part.Name == "Moth head" and state.worldInterest == "Flowers" then', ANIMATION)
 
+    def test_fox_taps_paws_playfully_near_its_tree_habitat(self):
+        self.assertIn('local leafTap = state.worldInterest == "Tree" and not moving and not petting', ANIMATION)
+        self.assertIn('math.sin(time * 8 + (offset.Position.X >= 0 and 0 or math.pi)) * 0.24', ANIMATION)
+
+    def test_moss_turtle_paddles_and_peeks_near_bird_bath(self):
+        self.assertIn('local waterPaddle = state.worldInterest == "Water" and not moving', ANIMATION)
+        self.assertIn('local peek = state.sleeping and -0.16 or state.worldInterest == "Water" and 0.18', ANIMATION)
+
     def test_festival_pet_animations_remain_cosmetic_and_keep_single_render_loop(self):
         for forbidden in ("FireServer(", "InvokeServer(", "DataStoreService", "SetAttribute(", "RenderStepped:Connect"):
             self.assertNotIn(forbidden, ANIMATION)
