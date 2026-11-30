@@ -1078,3 +1078,17 @@ Reproduction steps / notes:
 - [ ] In a two-player session, confirm a visitor cannot speed up another player's crops.
 - [ ] Confirm harvesting still grants the existing crop reward exactly once and Strawberry regrowth still works.
 - [ ] Inspect the profile ability card and farm prompts at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.5 — Bramble Bun Thorn Guard acceptance (30.11.2026)
+
+- [ ] Own Bramble Bun, equip it, enter Rootvault and activate Thorn Guard.
+- [ ] Repeat in Crystal Grotto and Crystal Echo; confirm activation is rejected in the Grove and on the home island.
+- [ ] Trigger a Rootvault trap without the guard and record the baseline damage.
+- [ ] Repeat with guard active; confirm damage reduction of 15/20/25/30% for Uncommon/Rare/Epic/Legendary mutations, rounded to whole HP and never below 1 damage.
+- [ ] Trigger the Crystal Grotto falling-crystal event; confirm the same guard mitigation applies to its 18 damage hit.
+- [ ] Confirm guard expires after 12 seconds and cannot be refreshed before the 60-second cooldown.
+- [ ] Confirm the cooldown is per player in a two-player session.
+- [ ] Confirm unequipping Bramble Bun prevents activation and does not change hazard damage.
+- [ ] Confirm traps retain their existing 1.25-second touch cooldown.
+- [ ] Confirm no damage is reduced when the guard is inactive or the player is outside supported hazard zones.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
