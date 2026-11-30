@@ -114,13 +114,18 @@ function CompanionActivity.new()
         playful = isLocal and not moving and now < (activity.playfulUntil or 0)
 
         local worldInterest = nil
-        if isLocal and not moving and (id == "Fox" or id == "Moth")
-            and now >= (activity.nextWorldCheckAt or 0) then
+        local worldTargets = {
+            Fox = {decoration = "DecorativeTree", interest = "Tree"},
+            Moth = {decoration = "FlowerBed", interest = "Flowers"},
+            MossTurtle = {decoration = "BirdBath", interest = "Water"},
+        }
+        local target = worldTargets[id]
+        if isLocal and not moving and target and now >= (activity.nextWorldCheckAt or 0) then
             activity.nextWorldCheckAt = now + 0.4
             local islands = workspace:FindFirstChild("PlayerIslands")
             local island = islands and islands:FindFirstChild("HomeIsland_" .. tostring(owner.UserId))
             local city = island and island:FindFirstChild("PersonalCity")
-            local wantedDecoration = id == "Fox" and "DecorativeTree" or "FlowerBed"
+            local wantedDecoration = target.decoration
             local nearestDistance = 8
             local nearestPosition = nil
             if city then
@@ -140,7 +145,7 @@ function CompanionActivity.new()
             end
         end
         if isLocal and not moving and now < (activity.worldInterestUntil or 0) then
-            worldInterest = id == "Fox" and "Tree" or "Flowers"
+            worldInterest = target and target.interest or nil
         end
 
         local idleSeconds = now - activity.idleSince
