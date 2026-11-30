@@ -767,6 +767,24 @@ for companionId, definitions in companionMutationDefinitions do
     end
 end
 
+-- One permanent keepsake records the unique discovery made by each companion's
+-- rolled mutation. It is valid only while that exact mutation is still owned.
+local function normalizeCompanionMutationKeepsakes(raw, mutations)
+    raw = type(raw) == "table" and raw or {}
+    mutations = type(mutations) == "table" and mutations or {}
+    local result = {}
+    for _, companionId in COMPANION_IDS do
+        local mutationId = raw[companionId]
+        if type(mutationId) == "string"
+            and mutationId == mutations[companionId]
+            and companionMutationLookup[companionId]
+            and companionMutationLookup[companionId][mutationId] then
+            result[companionId] = mutationId
+        end
+    end
+    return result
+end
+
 local function normalizeCompanionMutations(raw)
     raw = type(raw) == "table" and raw or {}
     local result = {}
@@ -847,6 +865,9 @@ local function syncCompanionProgress(player)
         player:SetAttribute("Companion_" .. id .. "_MutationName", mutationDefinition and mutationDefinition.name or "")
         player:SetAttribute("Companion_" .. id .. "_MutationRarity", mutationDefinition and mutationDefinition.rarity or "")
         player:SetAttribute("Companion_" .. id .. "_MutationBiome", mutationDefinition and mutationDefinition.biome or "")
+        local keepsakeFound = session.companionMutationKeepsakes[id] == mutationId and mutationId ~= nil
+        player:SetAttribute("Companion_" .. id .. "_KeepsakeFound", keepsakeFound)
+        player:SetAttribute("Companion_" .. id .. "_KeepsakeMutation", keepsakeFound and mutationId or "")
         local lineageId = session.companionLineages[id]
         local lineageDefinition = lineageId and companionLineageRecipes[lineageId]
         player:SetAttribute("Companion_" .. id .. "_Lineage", lineageId or "")
@@ -2593,6 +2614,7 @@ save = function(player)
                     local savedCompanion = companionProgressSnapshot[companionId]
                     savedCompanion.personality = session.companionPersonalities[companionId]
                     savedCompanion.mutation = session.companionMutations[companionId]
+                    savedCompanion.keepsake = session.companionMutationKeepsakes[companionId]
                     savedCompanion.evolution = companionEvolutionSnapshot[companionId]
                     savedCompanion.lineage = companionLineageSnapshot[companionId]
                     savedCompanions[companionId] = savedCompanion
@@ -2667,6 +2689,7 @@ local function init(player)
         companionMood = {Fox = companionMoodDefaults.Fox, Moth = companionMoodDefaults.Moth, CrystalWisp = companionMoodDefaults.CrystalWisp, HarvestSprite = companionMoodDefaults.HarvestSprite},
         companionPersonalities = normalizeCompanionPersonalities(nil, player.UserId),
         companionMutations = normalizeCompanionMutations(nil),
+        companionMutationKeepsakes = {},
         companionEvolutions = normalizeCompanionEvolutions(nil),
         companionLineages = normalizeCompanionLineages(nil),
         companionEggs = {},
@@ -2684,6 +2707,10 @@ local function init(player)
         player:SetAttribute("CompanionGiftFound_" .. itemId, false)
         player:SetAttribute("CompanionGiftBiome_" .. itemId, "")
         player:SetAttribute("CompanionGiftPet_" .. itemId, "")
+    end
+    for _, companionId in COMPANION_IDS do
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeFound", false)
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeMutation", "")
     end
     for _, key in inventoryKeys do session.inventory[key] = 0 end
     session.inventory.CarrotSeed = 3
@@ -2876,6 +2903,13 @@ local function init(player)
                 savedMutations[id] = saved.mutation
             end
             session.companionMutations = normalizeCompanionMutations(savedMutations)
+            local savedKeepsakes = {}
+            for _, id in COMPANION_IDS do
+                local saved = type(savedCompanions[id]) == "table" and savedCompanions[id] or {}
+                savedKeepsakes[id] = saved.keepsake
+            end
+            session.companionMutationKeepsakes = normalizeCompanionMutationKeepsakes(
+                savedKeepsakes, session.companionMutations)
             local savedEvolutions = {}
             for _, id in COMPANION_IDS do
                 local saved = type(savedCompanions[id]) == "table" and savedCompanions[id] or {}
@@ -3283,11 +3317,21 @@ local function searchCompanionGift(player, companionId)
     local previousReadyAt = readyAt
     local previousDiscovery = session.companionGiftDiscoveries[reward.itemId]
     local isFirstDiscovery = previousDiscovery == nil
+    local mutationId = session.companionMutations[companionId]
+    local mutationDefinition = mutationId and companionMutationLookup[companionId]
+        and companionMutationLookup[companionId][mutationId]
+    local previousKeepsake = session.companionMutationKeepsakes[companionId]
+    local discoveredKeepsake = mutationDefinition ~= nil
+        and mutationDefinition.biome == biomeName
+        and previousKeepsake ~= mutationId
     session.economyBusy = true
     session.inventory[reward.itemId] = previousAmount + amount
     session.companionGiftReadyAt[companionId] = now + COMPANION_GIFT_COOLDOWN_SECONDS
     if isFirstDiscovery then
         session.companionGiftDiscoveries[reward.itemId] = {biome = biomeName, companionId = companionId}
+    end
+    if discoveredKeepsake then
+        session.companionMutationKeepsakes[companionId] = mutationId
     end
     syncInventory(player)
     local saved = save(player)
@@ -3295,9 +3339,14 @@ local function searchCompanionGift(player, companionId)
         session.inventory[reward.itemId] = previousAmount
         session.companionGiftReadyAt[companionId] = previousReadyAt
         session.companionGiftDiscoveries[reward.itemId] = previousDiscovery
+        session.companionMutationKeepsakes[companionId] = previousKeepsake
         syncInventory(player)
         session.economyBusy = false
         return tip(player, "Находка не сохранилась. Предметы возвращены — попробуй ещё раз позже.")
+    end
+    if discoveredKeepsake then
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeFound", true)
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeMutation", mutationId)
     end
     if isFirstDiscovery then
         player:SetAttribute("CompanionGiftFound_" .. reward.itemId, true)
@@ -3317,7 +3366,8 @@ local function searchCompanionGift(player, companionId)
     }
     tip(player, (pets[companionId] or "Питомец") .. " нашёл в биоме «" .. biomeName .. "»: "
         .. (rewardNames[reward.itemId] or reward.itemId) .. " ×" .. tostring(amount)
-        .. (isFirstDiscovery and " • Новая запись в дневнике!" or "!"))
+        .. (isFirstDiscovery and " • Новая запись в дневнике!"
+            or discoveredKeepsake and " • Новая реликвия мутации в альбоме!" or "!"))
     awardCompanionXp(player, companionId, 12)
 end
 
