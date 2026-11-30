@@ -971,3 +971,13 @@ Reproduction steps / notes:
 - [ ] Move away, unequip, or remove each decoration: verify reactions expire and no stale state remains.
 - [ ] Place several matching decorations: verify the nearest one is selected.
 - [ ] Test 320/375/414 px mobile and desktop at 30/60 FPS; ensure the single follower render loop remains unchanged.
+
+
+## Companion discovery 4.0 — nearby resource hints (30.11.2026)
+
+- [ ] Equip any companion and approach a visible ResourceNode within 9 studs: verify one gold exclamation bubble appears.
+- [ ] Remain beside the same node: verify the bubble does not repeat continuously.
+- [ ] Walk away, then approach again: verify a new discovery can be signaled.
+- [ ] Approach a PrismSenseHidden node without Prism Sense: verify the companion does not reveal it.
+- [ ] Confirm the player still needs the correct tool and the existing prompt; companion discovery never collects or grants resources.
+- [ ] Check performance with multiple ResourceNodes folders and on mobile devices.
