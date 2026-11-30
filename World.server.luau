@@ -830,6 +830,21 @@ local function rollCompanionMutation(companionId, biomeId)
     return eligible[1].id
 end
 
+-- A mutation grants a small once-per-search chance to find one extra item,
+-- but only in the habitat that awakened that exact form. Lineage bonuses
+-- take precedence so the two systems never stack into runaway farming.
+local mutationGiftBonusChance = {
+    ["Необычный"] = 5,
+    ["Редкий"] = 10,
+    ["Эпический"] = 20,
+    ["Легендарный"] = 30,
+}
+
+local function getMutationGiftBonusChance(definition, biomeName)
+    if type(definition) ~= "table" or definition.biome ~= biomeName then return 0 end
+    return mutationGiftBonusChance[definition.rarity] or 0
+end
+
 local function ensureCompanionMutation(player, companionId)
     local session = sessions[player]
     if not session or player:GetAttribute(companionId) ~= true then return false end
@@ -3311,15 +3326,19 @@ local function searchCompanionGift(player, companionId)
     if not reward or not table.find(inventoryKeys, reward.itemId) then return end
     local lineageId = session.companionLineages[companionId]
     local lineage = lineageId and companionLineageRecipes[lineageId]
-    if lineage and lineage.biome == biomeName then amount += 1 end
+    local hasLineageBonus = lineage ~= nil and lineage.biome == biomeName
+    local mutationId = session.companionMutations[companionId]
+    local mutationDefinition = mutationId and companionMutationLookup[companionId]
+        and companionMutationLookup[companionId][mutationId]
+    local mutationBonusChance = getMutationGiftBonusChance(mutationDefinition, biomeName)
+    local hasMutationBonus = not hasLineageBonus and mutationBonusChance > 0
+        and math.random(1, 100) <= mutationBonusChance
+    if hasLineageBonus or hasMutationBonus then amount += 1 end
 
     local previousAmount = math.max(0, math.floor(tonumber(session.inventory[reward.itemId]) or 0))
     local previousReadyAt = readyAt
     local previousDiscovery = session.companionGiftDiscoveries[reward.itemId]
     local isFirstDiscovery = previousDiscovery == nil
-    local mutationId = session.companionMutations[companionId]
-    local mutationDefinition = mutationId and companionMutationLookup[companionId]
-        and companionMutationLookup[companionId][mutationId]
     local previousKeepsake = session.companionMutationKeepsakes[companionId]
     local discoveredKeepsake = mutationDefinition ~= nil
         and mutationDefinition.biome == biomeName
@@ -3366,8 +3385,10 @@ local function searchCompanionGift(player, companionId)
     }
     tip(player, (pets[companionId] or "Питомец") .. " нашёл в биоме «" .. biomeName .. "»: "
         .. (rewardNames[reward.itemId] or reward.itemId) .. " ×" .. tostring(amount)
-        .. (isFirstDiscovery and " • Новая запись в дневнике!"
-            or discoveredKeepsake and " • Новая реликвия мутации в альбоме!" or "!"))
+        .. (discoveredKeepsake and " • Новая реликвия мутации в альбоме!"
+            or isFirstDiscovery and " • Новая запись в дневнике!"
+            or hasMutationBonus and " • Мутация помогла найти дополнительный предмет!"
+            or hasLineageBonus and " • Наследственный признак добавил предмет!" or "!"))
     awardCompanionXp(player, companionId, 12)
 end
 
