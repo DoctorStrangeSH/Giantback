@@ -2744,11 +2744,15 @@ local function renderExpeditions()
         {id = "Starling", title = "Звёздокрыл", biome = "Призовое яйцо Фестиваля урожая", icon = "owl", color = palette.lilac},
     }
     local discoveredMutations = 0
+    local discoveredKeepsakes = 0
     for _, pet in mutationPets do
         local owned = player:GetAttribute(pet.id) == true
         local mutationId = player:GetAttribute("Companion_" .. pet.id .. "_Mutation")
         if owned and type(mutationId) == "string" and mutationId ~= "" then
             discoveredMutations += 1
+        end
+        if player:GetAttribute("Companion_" .. pet.id .. "_KeepsakeFound") == true then
+            discoveredKeepsakes += 1
         end
     end
     addInfo("АЛЬБОМ РЕДКИХ ФОРМ", "У каждого питомца есть собственная особая форма. Находи друзей, открывай их мутации и заполняй альбом. Неизвестные записи подскажут, где искать следующего питомца.", 76)
@@ -2757,7 +2761,9 @@ local function renderExpeditions()
     mutationHeader.BackgroundColor3 = Color3.fromRGB(232, 239, 218)
     createPictogram(mutationHeader, "CodexMark", "paw", 34, palette.lilac).Position = UDim2.fromOffset(14, 12)
     label(mutationHeader, "CodexTitle", "АЛЬБОМ РЕДКИХ ФОРМ", UDim2.new(1, -126, 0, 22), UDim2.fromOffset(58, 9), 12, palette.ink, Enum.Font.GothamBlack)
-    label(mutationHeader, "CodexSubtitle", "Открыто особых форм", UDim2.new(1, -126, 0, 18), UDim2.fromOffset(58, 34), 10, palette.muted)
+    label(mutationHeader, "CodexSubtitle",
+        "Формы: " .. tostring(discoveredMutations) .. "/9 • Реликвии: " .. tostring(discoveredKeepsakes) .. "/9",
+        UDim2.new(1, -126, 0, 18), UDim2.fromOffset(58, 34), 9, palette.muted)
     local codexCount = label(mutationHeader, "CodexCount", tostring(discoveredMutations) .. "/" .. tostring(#mutationPets), UDim2.fromOffset(54, 28), UDim2.new(1, -62, 0, 10), 14, palette.forest, Enum.Font.GothamBlack)
     codexCount.TextXAlignment = Enum.TextXAlignment.Center
     local codexTrack = Instance.new("Frame")
@@ -2896,7 +2902,8 @@ local function renderExpeditions()
         local found = owned and type(mutationId) == "string" and mutationId ~= ""
         local mutationName = player:GetAttribute("Companion_" .. pet.id .. "_MutationName")
         local mutationRarity = player:GetAttribute("Companion_" .. pet.id .. "_MutationRarity")
-        local item = card(body, "CompanionMutationCodex_" .. tostring(index), compactAlbum and 116 or 104)
+        local keepsakeFound = player:GetAttribute("Companion_" .. pet.id .. "_KeepsakeFound") == true
+        local item = card(body, "CompanionMutationCodex_" .. tostring(index), compactAlbum and 124 or 112)
         item.BackgroundColor3 = found and Color3.fromRGB(235, 242, 224) or Color3.fromRGB(242, 237, 222)
         local iconPlate = Instance.new("Frame")
         iconPlate.Name = "MutationIconPlate"
@@ -2921,7 +2928,9 @@ local function renderExpeditions()
         label(item, "MutationRarity", rarityText, UDim2.new(1, -116, 0, 17),
             UDim2.fromOffset(68, compactAlbum and 47 or 34), 9,
             found and pet.color or palette.muted, Enum.Font.GothamBlack)
-        local hintText = found and ("Найдено: " .. pet.biome) or ("Место поиска: " .. pet.biome)
+        local hintText = keepsakeFound and ("Реликвия формы найдена • " .. pet.biome)
+            or (found and ("Особая реликвия ждёт в биоме: " .. pet.biome)
+                or ("Место поиска формы: " .. pet.biome))
         local hintLabel = label(item, "MutationBiome", hintText,
             UDim2.new(1, -158, 0, 20), UDim2.fromOffset(68, compactAlbum and 67 or 55), 9, palette.muted)
         hintLabel.TextWrapped = true
@@ -2949,7 +2958,8 @@ local function renderExpeditions()
             local selectedOwned = player:GetAttribute(selectedPet.id) == true
             local selectedMutation = player:GetAttribute("Companion_" .. selectedPet.id .. "_Mutation")
             local selectedFound = selectedOwned and type(selectedMutation) == "string" and selectedMutation ~= ""
-            local detail = card(body, "CompanionAlbumDetail", compactAlbum and 164 or 144)
+            local selectedKeepsakeFound = player:GetAttribute("Companion_" .. selectedPet.id .. "_KeepsakeFound") == true
+            local detail = card(body, "CompanionAlbumDetail", compactAlbum and 190 or 172)
             detail.BackgroundColor3 = Color3.fromRGB(232, 239, 218)
             local hasHeroPreview = createApprovedCompanionPreview(
                 detail, selectedPet.id, "CompanionHeroPreview",
@@ -2985,9 +2995,18 @@ local function renderExpeditions()
                 and ("Редкость: " .. tostring(player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationRarity") or "Необычная"))
                 or ("Где искать: " .. selectedPet.biome)
             local detailHint = label(detail, "DetailHint", detailRarity,
-                UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, compactAlbum and 112 or 108), 10, palette.muted)
+                UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, compactAlbum and 108 or 104), 10, palette.muted)
             detailHint.TextWrapped = true
             detailHint.TextYAlignment = Enum.TextYAlignment.Top
+            local keepsakeText = selectedKeepsakeFound
+                and ("РЕЛИКВИЯ НАЙДЕНА • " .. tostring(player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationName") or "Особая форма"))
+                or (selectedFound and ("РЕЛИКВИЯ НЕ НАЙДЕНА • Ищи в биоме: " .. selectedPet.biome)
+                    or "Сначала найди питомца и открой его особую форму")
+            local keepsakeLabel = label(detail, "MutationKeepsakeStatus", keepsakeText,
+                UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, compactAlbum and 144 or 136), 9,
+                selectedKeepsakeFound and palette.forest or palette.muted, Enum.Font.GothamBlack)
+            keepsakeLabel.TextWrapped = true
+            keepsakeLabel.TextYAlignment = Enum.TextYAlignment.Top
         end
     end
     if #visiblePets == 0 then
