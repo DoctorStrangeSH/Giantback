@@ -55,7 +55,10 @@ class CompanionActivityModuleTests(unittest.TestCase):
 
     def test_playful_idle_moments_are_personality_and_bond_paced_for_fox_and_moth(self):
         self.assertIn('nextPlayfulAt = now + math.random(18, 32)', ACTIVITY)
-        self.assertIn('if isLocal and not moving and (id == "Fox" or id == "Moth")', ACTIVITY)
+        self.assertIn('Fox = {decoration = "DecorativeTree", interest = "Tree"}', ACTIVITY)
+        self.assertIn('Moth = {decoration = "FlowerBed", interest = "Flowers"}', ACTIVITY)
+        self.assertIn('MossTurtle = {decoration = "BirdBath", interest = "Water"}', ACTIVITY)
+        self.assertIn('if isLocal and not moving and target and now >= (activity.nextWorldCheckAt', ACTIVITY)
         self.assertIn('local playfulWindows = {', ACTIVITY)
         self.assertIn('["Озорной"] = {14, 24}', ACTIVITY)
         self.assertIn('["Застенчивый"] = {38, 54}', ACTIVITY)
@@ -78,8 +81,14 @@ class CompanionActivityModuleTests(unittest.TestCase):
         self.assertIn('decoration:GetAttribute("DecorationId") == wantedDecoration', ACTIVITY)
         self.assertIn('nearestDistance = 8', ACTIVITY)
         self.assertIn('activity.nextWorldCheckAt = now + 0.4', ACTIVITY)
-        self.assertIn('worldInterest = id == "Fox" and "Tree" or "Flowers"', ACTIVITY)
+        self.assertIn('worldInterest = target and target.interest or nil', ACTIVITY)
         self.assertIn('state.worldInterest = worldInterest', CLIENT)
+
+    def test_turtle_detects_nearby_bird_bath_without_new_server_interaction(self):
+        self.assertIn('MossTurtle = {decoration = "BirdBath", interest = "Water"}', ACTIVITY)
+        self.assertIn('decoration:GetAttribute("DecorationId") == wantedDecoration', ACTIVITY)
+        self.assertIn('state.worldInterest = worldInterest', CLIENT)
+        self.assertNotIn('FireServer(', ACTIVITY)
 
     def test_module_is_read_only_to_server_and_does_not_animate(self):
         for forbidden in ('FireServer(', 'InvokeServer(', 'DataStoreService', 'Instance.new(', 'RenderStepped:Connect', ':SetAttribute('):
