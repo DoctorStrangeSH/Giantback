@@ -1666,6 +1666,7 @@ local function renderPets()
             local bondRank = player:GetAttribute("Companion_" .. selectedPet.id .. "_BondRank") or "Знакомство"
             local mutationName = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationName")
             local mutationRarity = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationRarity")
+            local mutationBiome = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationBiome")
             local evolutionName = player:GetAttribute("Companion_" .. selectedPet.id .. "_EvolutionName")
             local evolutionRarity = player:GetAttribute("Companion_" .. selectedPet.id .. "_EvolutionRarity")
             local lineageName = player:GetAttribute("Companion_" .. selectedPet.id .. "_LineageName")
@@ -1758,6 +1759,18 @@ local function renderPets()
                 and (mutationName .. " · " .. tostring(mutationRarity or "Необычный"))
                 or "Особая форма пока не открыта"
             addInfo("ОСОБАЯ ФОРМА", mutationText, 54)
+            local mutationBonusChance = ({
+                ["Необычный"] = 5,
+                ["Редкий"] = 10,
+                ["Эпический"] = 20,
+                ["Легендарный"] = 30,
+            })[tostring(mutationRarity or "")]
+            local mutationTalentText = owned and mutationBonusChance and mutationBiome
+                and ("Родной биом: " .. tostring(mutationBiome)
+                    .. " · шанс +1 предмету: " .. tostring(mutationBonusChance) .. "%")
+                or owned and "Особая форма ещё не открыта — бонус исследования появится после мутации."
+                or "Найди питомца, чтобы открыть его мутацию и природный талант."
+            addInfo("ТАЛАНТ МУТАЦИИ", mutationTalentText, 58)
             local talentText = selectedPet.id == "Fox" and (level >= 5 and "Острый нюх: поиск каждые 60 сек." or level >= 3 and "Чуткий нюх: поиск каждые 90 сек." or "Следопыт: ищет тайники в роще.")
                 or selectedPet.id == "Moth" and (level >= 5 and "Лунная аура: радиус лечения +4." or level >= 3 and "Лунная аура: радиус лечения +2." or "Лунная аура развивается вместе с дружбой.")
                 or selectedPet.id == "HarvestSprite" and "Осенний огонёк: уникальный сезонный спутник."
