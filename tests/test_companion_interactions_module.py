@@ -37,7 +37,7 @@ class CompanionInteractionsModuleTests(unittest.TestCase):
 
 
     def test_idle_attention_bubble_is_local_temporary_and_species_aware(self):
-        self.assertIn('local function showCompanionAttention(model, companionId)', INTERACTIONS)
+        self.assertIn('local function showCompanionAttention(model, companionId, overrideGlyph)', INTERACTIONS)
         self.assertIn('billboard.Name = "CompanionAttentionBubble"', INTERACTIONS)
         self.assertIn('if anchor:FindFirstChild("CompanionAttentionBubble") then return end', INTERACTIONS)
         self.assertIn('companionId == "Fox" and "♥"', INTERACTIONS)
