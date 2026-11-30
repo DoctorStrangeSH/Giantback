@@ -1459,3 +1459,17 @@
 - [x] Keep the function variable declared before the responsive layout callback consumes it.
 - [x] Add a regression test that enforces declaration/instance/function/call ordering and prevents accidental global assignment.
 - [ ] Verify overlay sizing and all three touch buttons at 320×568, 375×667, 414×896, 568×320 and desktop in Roblox Studio.
+
+
+## Companion discovery 4.1.1 — mutation keepsakes (30.11.2026)
+
+- [x] Reuse the existing nine-species / 36-form mutation system; do not add a parallel mutation roll or duplicate collection.
+- [x] Award one permanent keepsake record tied to the companion's actual server-rolled mutation.
+- [x] Unlock the keepsake only after a successful gift search in that mutation's native biome.
+- [x] Persist the keepsake inside the existing companion profile record and validate it against the current allowlisted mutation on load.
+- [x] Roll back the keepsake together with the gift reward and cooldown if profile saving fails.
+- [x] Show keepsake progress and per-pet discovery status in the existing mutation codex.
+- [x] Add source-contract tests for eligibility, persistence, rollback and UI state.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify first discovery, repeat search, wrong biome, reconnect persistence and failed-save rollback in Roblox Studio.
+- [ ] Inspect the codex on 320/375/414 px, 568×320 landscape and desktop.
