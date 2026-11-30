@@ -1063,3 +1063,18 @@ Reproduction steps / notes:
 - [ ] Confirm hidden veins return to Transparency = 1 and prompts disable after all active windows expire.
 - [ ] Rejoin and confirm no temporary Prism Sense state persists as a permanent unlock.
 - [ ] Inspect the profile ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+
+## Companion abilities 4.1.3.4 — Harvest Sprite Harvest Blessing acceptance (30.11.2026)
+
+- [ ] Own Harvest Sprite, equip it, and stand beside the player's own farm.
+- [ ] Plant at least two different crops; activate Harvest Blessing and confirm all currently growing unlocked plots receive a shorter readyAt time.
+- [ ] Confirm empty plots and already-ripe crops remain unchanged.
+- [ ] Confirm the ability cannot be activated without Harvest Sprite owned and equipped, while offline, or outside the owner's farm area.
+- [ ] Test Uncommon/Rare/Epic/Legendary mutation values (8/10/12/14% of remaining time, capped at 90 seconds per plot).
+- [ ] Confirm the 180-second cooldown and no cooldown consumption when there are no growing crops.
+- [ ] Test with the Greenhouse built; ensure the existing greenhouse growth reduction remains intact and no timer becomes negative.
+- [ ] Simulate a failed profile save; confirm all affected readyAt timestamps are restored and no cooldown is consumed.
+- [ ] In a two-player session, confirm a visitor cannot speed up another player's crops.
+- [ ] Confirm harvesting still grants the existing crop reward exactly once and Strawberry regrowth still works.
+- [ ] Inspect the profile ability card and farm prompts at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
