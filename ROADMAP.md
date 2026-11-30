@@ -1589,3 +1589,18 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify actual lighting, shadow quality, trap detection distance, effect cleanup and multiplayer isolation in Roblox Studio.
 - [ ] Inspect the profile ability card and light effect on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.8 — Dewdrop Living Rain (30.11.2026)
+
+- [x] Add a server-authoritative rain action for the owned, equipped Dewdrop.
+- [x] Use the existing farm state, unlocked plot rules, PromptAnchor positions and readyAt persistence; no parallel crop system or schema change.
+- [x] Select only the nearest growing crop on the owner's farm within 24 studs.
+- [x] Apply a fixed growth-time reduction by mutation rarity: 30/45/60/75 seconds.
+- [x] Never change crop identity, harvest reward, seeds or already-ready crops.
+- [x] Serialize the operation with economyBusy and the selected farmActionBusy lock.
+- [x] Persist the adjusted readyAt; restore the previous readyAt and visuals if save fails.
+- [x] Apply a 90-second per-player cooldown only after successful save.
+- [x] Add the ability card and source-contract tests.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify crop selection, mutation tiers, exact readyAt changes, save rollback, concurrent planting/harvesting and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
