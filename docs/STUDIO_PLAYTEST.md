@@ -1013,3 +1013,14 @@ Reproduction steps / notes:
 - [ ] On a test profile, simulate a failed DataStore save; confirm reward, cooldown and keepsake all roll back together.
 - [ ] Open the mutation codex and verify 0/9–9/9 keepsake progress and per-pet status.
 - [ ] Inspect the codex at 320×568, 375×667, 414×896, 568×320 and 1920×1080; confirm no clipped text or overlapping controls.
+
+
+## Companion discovery 4.1.2 — mutation habitat talent acceptance (30.11.2026)
+
+- [ ] Use a test pet with an Uncommon mutation in its native biome; perform enough searches to observe the small 5% extra-item chance without assuming it triggers on every attempt.
+- [ ] Repeat with Rare, Epic and Legendary forms; confirm the chance tiers are 10%, 20% and 30%.
+- [ ] Search outside the mutation's native biome; confirm the mutation bonus chance is zero.
+- [ ] Give the pet a compatible inherited lineage and search in that lineage's biome; confirm the reward is at most +1 item total, never +2.
+- [ ] Simulate a failed save; confirm the base reward, any extra item and cooldown all roll back together.
+- [ ] Open each companion profile and confirm the displayed habitat and chance match the server mutation attributes.
+- [ ] Check 320×568, 375×667, 414×896, 568×320 and 1920×1080 for clipping and overlap.
