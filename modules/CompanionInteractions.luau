@@ -61,7 +61,7 @@ function CompanionInteractions.new(player, event, names, palette, onSearch)
         Debris:AddItem(folder, 0.9)
     end
 
-    local function showCompanionAttention(model, companionId)
+    local function showCompanionAttention(model, companionId, overrideGlyph)
         if not model or not model.Parent then return end
         local anchor = model:FindFirstChild("Body") or model.PrimaryPart
         if not anchor or not anchor:IsA("BasePart") then return end
@@ -96,12 +96,12 @@ function CompanionInteractions.new(player, event, names, palette, onSearch)
         glyph.Name = "Glyph"
         glyph.Size = UDim2.fromScale(1, 1)
         glyph.BackgroundTransparency = 1
-        glyph.Text = companionId == "Fox" and "♥"
+        glyph.Text = overrideGlyph or (companionId == "Fox" and "♥"
             or companionId == "Moth" and "✦"
             or companionId == "CrystalWisp" and "✧"
             or companionId == "Starling" and "♪"
-            or "?"
-        glyph.TextColor3 = palette.ink
+            or "?")
+        glyph.TextColor3 = overrideGlyph and palette.gold or palette.ink
         glyph.Font = Enum.Font.GothamBold
         glyph.TextScaled = true
         glyph.Parent = bubble
@@ -124,6 +124,10 @@ function CompanionInteractions.new(player, event, names, palette, onSearch)
         end)
     end
 
+
+    local function showCompanionResourceFound(model, companionId)
+        showCompanionAttention(model, companionId, "!")
+    end
 
     local function playCompanionSearchStart(model, companionId)
         if not model or not model.Parent then return end
@@ -243,6 +247,7 @@ function CompanionInteractions.new(player, event, names, palette, onSearch)
     return {
         attachWorldPetPrompt = attachWorldPetPrompt,
         showCompanionAttention = showCompanionAttention,
+        showCompanionResourceFound = showCompanionResourceFound,
         playCompanionSearchStart = playCompanionSearchStart,
         playCompanionGiftDiscovery = playCompanionGiftDiscovery,
         playCompanionPettingBurst = playCompanionPettingBurst,
