@@ -3033,6 +3033,12 @@ local function collectFoxCache(player, cacheId)
     if typeof(cacheId) ~= "string" or not foxCacheIdSet[cacheId] then return end
     local session = sessions[player]
     if not session or not player:GetAttribute("Ready") then return end
+    if not session.online then
+        return tip(player, "Тайник пока нельзя забрать: сохранение профиля временно недоступно.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции с предметами.")
+    end
     if session.foxCacheActiveId ~= cacheId then return end
     if player:GetAttribute("Companion") ~= "Fox" then
         return tip(player, "Позови лисёнка, чтобы забрать найденный тайник.")
@@ -3046,33 +3052,49 @@ local function collectFoxCache(player, cacheId)
     if (root.Position - anchor.Position).Magnitude > 10 then return end
 
     local reward = foxCacheRewards[cacheId]
-    if not reward then return end
+    if not reward or not table.find(inventoryKeys, reward.itemId) then return end
     local itemId = reward.itemId
-    local amount = reward.amount
-    if not player:GetAttribute("Seed") then
+    local amount = math.max(1, math.floor(tonumber(reward.amount) or 1))
+    local previousSeed = player:GetAttribute("Seed") == true
+    if not previousSeed then
         itemId = "MoonSeed"
         amount = 1
-        player:SetAttribute("Seed", true)
     end
 
-    session.inventory[itemId] = (session.inventory[itemId] or 0) + amount
+    local previousAmount = math.max(0, math.floor(tonumber(session.inventory[itemId]) or 0))
+    local previousCacheId = session.foxCacheActiveId
+    local previousSearchCount = session.foxSearchCount
+    local previousReadyAt = session.foxSearchReadyAt
+    local foxLevel = tonumber(player:GetAttribute("Companion_Fox_Level")) or 1
+    session.economyBusy = true
+    session.inventory[itemId] = previousAmount + amount
     session.foxCacheActiveId = nil
     session.foxSearchCount += 1
-    local foxLevel = tonumber(player:GetAttribute("Companion_Fox_Level")) or 1
     session.foxSearchReadyAt = os.time() + foxScoutCooldownForLevel(foxLevel)
+    if not previousSeed then player:SetAttribute("Seed", true) end
     syncInventory(player)
     syncFoxScout(player)
 
+    if not save(player) then
+        session.inventory[itemId] = previousAmount
+        session.foxCacheActiveId = previousCacheId
+        session.foxSearchCount = previousSearchCount
+        session.foxSearchReadyAt = previousReadyAt
+        player:SetAttribute("Seed", previousSeed)
+        syncInventory(player)
+        syncFoxScout(player)
+        session.economyBusy = false
+        return tip(player, "Тайник не сохранился. Находка и время поиска восстановлены — попробуй ещё раз.")
+    end
+
+    session.economyBusy = false
     local rewardNames = {
         MoonSeed = "лунное семя",
         SunPetal = "солнечные лепестки",
         Wood = "дерево",
         CarrotSeed = "семена моркови",
     }
-    tip(player, "Лисёнок нашёл: " .. rewardNames[itemId] .. " ×" .. tostring(amount) .. "!")
-    if session.online and not save(player) then
-        warn("Fox cache reward save will be retried:", player.UserId, cacheId)
-    end
+    tip(player, "Лисёнок нашёл: " .. (rewardNames[itemId] or itemId) .. " ×" .. tostring(amount) .. "!")
     addDailyQuestProgress(player, "Scout", 1)
     awardCompanionXp(player, "Fox", 30)
 end
