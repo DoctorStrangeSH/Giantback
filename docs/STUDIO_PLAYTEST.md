@@ -1,3 +1,16 @@
+## Автоматический baseline — companion habitat habits 3.9 (30.11.2026)
+
+**HEAD:** `b509158ca40a5293bd3ddfeae251f9f345c6eaf9`
+
+- GitHub Actions build-and-validate: **PASS**.
+- Ran 700 tests: **PASS**.
+- Проверка исходной библиотеки ассетов: **PASS**.
+- Сборка Roblox Place: **PASS**.
+- Проверка структуры Place и встроенных скриптов: **PASS**.
+- Артефакты сборки загружены GitHub Actions.
+- Добавлены локальные реакции Fox/DecorativeTree, Moth/FlowerBed и MossTurtle/BirdBath.
+- Roblox Studio visual/runtime acceptance остаётся обязательной и не считается пройденной автоматически.
+
 ## Автоматический baseline — companion world awareness runtime fix (30.11.2026)
 
 **HEAD:** `630e90fb9f092a12c6dd041e809960e76d68fbd0`
