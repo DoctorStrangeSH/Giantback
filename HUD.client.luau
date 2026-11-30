@@ -1777,9 +1777,33 @@ local function renderPets()
                 or selectedPet.id == "BrambleBun" and "Колючий оберег: снижает урон от опасностей в подземельях."
                 or selectedPet.id == "MossTurtle" and "Тихая гавань: постепенно восстанавливает здоровье в Роще."
                 or selectedPet.id == "Glowcap" and "Фонарь Светошляпа: освещает Сумерки и раскрывает близкие ловушки Хранилища корней."
-                or (selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
+                or selectedPet.id == "Dewdrop" and "Живительный дождь: ускоряет созревание ближайшей растущей культуры."
+                or selectedPet.id == "Starling" and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
+
+            if selectedPet.id == "Dewdrop" and owned then
+                local rainCard = card(body, "DewdropRainCard", 88)
+                rainCard.BackgroundColor3 = Color3.fromRGB(218, 241, 247)
+                label(rainCard, "DewdropRainTitle", "ЖИВИТЕЛЬНЫЙ ДОЖДЬ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local rainHint = label(rainCard, "DewdropRainHint",
+                    "Поливает ближайшую растущую культуру на твоей ферме и ускоряет её на 30–75 секунд в зависимости от мутации. Перезарядка — 90 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                rainHint.TextWrapped = true
+                rainHint.TextYAlignment = Enum.TextYAlignment.Top
+                local rainButton = button(rainCard, "ActivateDewdropRain",
+                    player:GetAttribute("Companion") == "Dewdrop" and "ПОЛИТЬ ГРЯДКУ" or "СНАЧАЛА ПОЗОВИ РОСИНКУ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.water)
+                rainButton.TextSize = 10
+                rainButton.Active = player:GetAttribute("Companion") == "Dewdrop"
+                rainButton.AutoButtonColor = rainButton.Active
+                rainButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "Dewdrop" then
+                        event:FireServer("ActivateDewdropRain")
+                    end
+                end)
+            end
 
             if selectedPet.id == "Glowcap" and owned then
                 local lanternCard = card(body, "GlowcapLanternCard", 88)
