@@ -3577,6 +3577,110 @@ Players.PlayerRemoving:Connect(function(player)
     prismSenseReadyAt[player] = nil
 end)
 
+local harvestSpriteReadyAt = {}
+local HARVEST_SPRITE_COOLDOWN = 180
+local harvestSpriteMutationReduction = {
+    ["Необычный"] = 0.08,
+    ["Редкий"] = 0.10,
+    ["Эпический"] = 0.12,
+    ["Легендарный"] = 0.14,
+}
+local HARVEST_SPRITE_MAX_REDUCTION = 90
+
+local function activateHarvestSprite(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Благословение урожая временно недоступно: профиль ещё не сохраняется.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции.")
+    end
+    if player:GetAttribute("HarvestSprite") ~= true or player:GetAttribute("Companion") ~= "HarvestSprite" then
+        return tip(player, "Сначала позови Тыквика.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local cityModel = session.cityModel
+    local nearFarm = false
+    for _, plotId in farmPlotIds do
+        local plotModel = cityModel and cityModel:FindFirstChild(plotId)
+        local anchor = plotModel and plotModel:FindFirstChild("PromptAnchor")
+        if anchor and anchor:IsA("BasePart") and (root.Position - anchor.Position).Magnitude <= 24 then
+            nearFarm = true
+            break
+        end
+    end
+    if not nearFarm then
+        return tip(player, "Благословение Тыквика действует рядом с грядками твоей фермы.")
+    end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = harvestSpriteReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Тыквику нужно немного отдохнуть перед новым благословением.")
+    end
+
+    local farm = session.city and session.city.farm
+    if not farm or type(farm.plots) ~= "table" then return end
+    local ratio = harvestSpriteMutationReduction[player:GetAttribute("Companion_HarvestSprite_MutationRarity")] or 0.08
+    local snapshots = {}
+    local totalSavedSeconds = 0
+
+    for _, plotId in farmPlotIds do
+        if session.farmActionBusy[plotId] then
+            return tip(player, "Подожди, пока завершится действие на грядке.")
+        end
+    end
+
+    for _, plotId in farmPlotIds do
+        local state = farm.plots[plotId]
+        if state and isFarmPlotUnlocked(farm, plotId)
+            and type(state.cropId) == "string" and state.cropId ~= ""
+            and cropDefinitions[state.cropId] and tonumber(state.readyAt) then
+            local remaining = math.floor(state.readyAt - os.time())
+            if remaining > 0 then
+                local reduction = math.min(HARVEST_SPRITE_MAX_REDUCTION, math.max(1, math.floor(remaining * ratio)))
+                snapshots[plotId] = state.readyAt
+                state.readyAt = math.max(os.time(), state.readyAt - reduction)
+                totalSavedSeconds += reduction
+            end
+        end
+    end
+
+    if next(snapshots) == nil then
+        return tip(player, "Пока нет растущих культур. Тыквик поможет, когда на грядках появится урожай.")
+    end
+
+    for plotId in snapshots do session.farmActionBusy[plotId] = true end
+    syncFarm(player)
+    refreshFarmCity(player, session.cityModel)
+
+    if not save(player) then
+        for plotId, previousReadyAt in snapshots do
+            local state = farm.plots[plotId]
+            if state then state.readyAt = previousReadyAt end
+        end
+        syncFarm(player)
+        refreshFarmCity(player, session.cityModel)
+        for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+        return tip(player, "Благословение не сохранилось. Время роста восстановлено — попробуй ещё раз.")
+    end
+
+    for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+    harvestSpriteReadyAt[player] = now + HARVEST_SPRITE_COOLDOWN
+    player:SetAttribute("HarvestSpriteCooldownUntil", harvestSpriteReadyAt[player])
+    tip(player, "Тыквик пробудил грядки! Рост ускорен суммарно на " .. tostring(totalSavedSeconds) .. " сек.")
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    harvestSpriteReadyAt[player] = nil
+end)
+
 event.OnServerEvent:Connect(function(player, action, payload)
     if typeof(action) ~= "string" or not player:GetAttribute("Ready") then return end
 
@@ -3622,6 +3726,11 @@ end
 
     if action == "ActivatePrismSense" then
         activatePrismSense(player)
+        return
+    end
+
+    if action == "ActivateHarvestBlessing" then
+        activateHarvestSprite(player)
         return
     end
 
