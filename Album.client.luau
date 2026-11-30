@@ -821,6 +821,7 @@ player:GetAttributeChangedSignal("CompanionGiftSearchSerial"):Connect(function()
 end)
 local attachWorldPetPrompt = interactions.attachWorldPetPrompt
 local showCompanionAttention = interactions.showCompanionAttention
+local showCompanionResourceFound = interactions.showCompanionResourceFound
 
 -- The moth stardust appearance is a local presentation system.
 local MothStardust = require(storage:WaitForChild("MothStardust"))
@@ -907,9 +908,10 @@ local function follow(dt)
             end
 
             local moving = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.08
-            local resting, sleeping, sniff, attention, curious, playful, worldInterest = companionActivity.update(owner, id, now, moving, owner == player, model:GetPivot().Position)
+            local resting, sleeping, sniff, attention, curious, playful, worldInterest, resourceFound = companionActivity.update(owner, id, now, moving, owner == player, model:GetPivot().Position)
             if sniff then foxSniffUntil = os.clock() + 2.2 end
             if attention and owner == player then showCompanionAttention(model, id) end
+            if resourceFound and owner == player then showCompanionResourceFound(model, id) end
             setSleepIndicator(model, sleeping)
 
             local state = animationStates[model]
