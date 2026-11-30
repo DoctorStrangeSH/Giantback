@@ -1035,3 +1035,17 @@ Reproduction steps / notes:
 - [ ] Simulate a save failure after the transaction starts; confirm item amount, Seed flag, active cache, search count and cooldown all restore.
 - [ ] Rejoin after a successful collection; confirm the cache rotation and cooldown persist.
 - [ ] Confirm Scout quest progress and Fox XP are granted only after successful persistence.
+
+
+## Companion abilities 4.1.3.2 — Moon Moth Lunar Mend acceptance (30.11.2026)
+
+- [ ] Equip Moon Moth in Dusk with health below MaxHealth; confirm a single restorative pulse heals 6 health.
+- [ ] Repeat with Uncommon, Rare, Epic and Legendary mutations; confirm +1/+2/+3/+4 bonus and maximum 10 per pulse.
+- [ ] Start below MaxHealth by only 2 health; confirm health stops exactly at MaxHealth and never over-heals.
+- [ ] At full health, remain in Dusk; confirm no cooldown is consumed and the next valid damage allows healing.
+- [ ] After a successful heal, take damage again within 45 seconds; confirm no second pulse occurs.
+- [ ] After cooldown expires, take damage while still in Dusk; confirm healing becomes available again.
+- [ ] Equip another companion or unequip Moth; confirm the ability does not activate.
+- [ ] Move outside Dusk; confirm the ability does not activate.
+- [ ] Confirm the client-only lunar burst plays once per successful server heal and does not award inventory items or coins.
+- [ ] Test two players independently; confirm their cooldowns do not affect one another.
