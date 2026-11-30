@@ -1440,3 +1440,14 @@
 - [x] Keep all reactions local and cosmetic; no new prompts, remotes, rewards, inventory changes, or DataStore writes.
 - [x] Add regression coverage for habitat mapping and species-specific animation.
 - [ ] Verify near/far detection, animation priority, placement, and mobile performance in Roblox Studio.
+
+
+## Companion discovery 4.0 — nearby resource hints (30.11.2026)
+
+- [x] Scan existing ResourceNodes folders locally at a throttled interval while the equipped companion is idle.
+- [x] Detect the nearest visible resource node within 9 studs.
+- [x] Ignore resources hidden by Prism Sense; do not reveal locked/hidden crystal nodes.
+- [x] Show a temporary gold exclamation bubble when a new nearby node is noticed.
+- [x] Keep gathering fully player-driven through existing server-validated prompts, tool checks, cooldowns and collection logic.
+- [x] Add source-contract tests for scan cadence, range, hidden-node filtering and cosmetic-only alert.
+- [ ] Verify actual node folder placement, repeat alerts after leaving/returning, and visual clarity in Roblox Studio.
