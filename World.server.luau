@@ -3342,6 +3342,79 @@ Players.PlayerRemoving:Connect(function(player)
     mothLunarMendReadyAt[player] = nil
 end)
 
+-- Moss Turtle's shelter is a gradual recovery channel in the safe Grove biome.
+-- It is deliberately separate from the Moth's automatic Dusk pulse and Bramble's hazard guard.
+local mossTurtleShelterReadyAt = {}
+local MOSS_TURTLE_SHELTER_COOLDOWN = 60
+local MOSS_TURTLE_SHELTER_TICKS = 4
+local mossTurtleShelterBonus = {
+    ["Необычный"] = 1,
+    ["Редкий"] = 2,
+    ["Эпический"] = 3,
+    ["Легендарный"] = 4,
+}
+
+local function activateMossTurtleShelter(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("MossTurtle") ~= true or player:GetAttribute("Companion") ~= "MossTurtle" then
+        return tip(player, "Сначала позови Мохопанциря.")
+    end
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or humanoid.Health <= 0 or not root then return end
+    if not isPositionInsideBiome(root.Position, "Grove") then
+        return tip(player, "Мохопанцирь раскрывает тихую гавань только в безопасной Роще.")
+    end
+    if humanoid.Health >= humanoid.MaxHealth then
+        return tip(player, "Ты уже полон сил. Тихая гавань пока не нужна.")
+    end
+    local now = os.clock()
+    local readyAt = mossTurtleShelterReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Мохопанцирю нужно время, чтобы снова вырастить мох.")
+    end
+    local rarity = player:GetAttribute("Companion_MossTurtle_MutationRarity")
+    local totalHealing = math.min(12, 8 + (mossTurtleShelterBonus[rarity] or 0))
+    local targetHealth = math.min(humanoid.MaxHealth, humanoid.Health + totalHealing)
+    local previousHealth = humanoid.Health
+    mossTurtleShelterReadyAt[player] = now + MOSS_TURTLE_SHELTER_COOLDOWN
+    player:SetAttribute("MossTurtleShelterUntil", workspace:GetServerTimeNow() + MOSS_TURTLE_SHELTER_TICKS)
+    player:SetAttribute("MossTurtleShelterCooldownUntil", workspace:GetServerTimeNow() + MOSS_TURTLE_SHELTER_COOLDOWN)
+    tip(player, "Мохопанцирь укрыл тебя тихой гаванью. Восстановление займёт 4 секунды.")
+    task.spawn(function()
+        local startHealth = previousHealth
+        for tickIndex = 1, MOSS_TURTLE_SHELTER_TICKS do
+            task.wait(1)
+            if not player.Parent or player.Character ~= character or player:GetAttribute("Ready") ~= true
+                or player:GetAttribute("MossTurtle") ~= true or player:GetAttribute("Companion") ~= "MossTurtle"
+                or not root.Parent or humanoid.Health <= 0 or not isPositionInsideBiome(root.Position, "Grove") then
+                break
+            end
+            if humanoid.Health < previousHealth - 0.01 then
+                tip(player, "Тихая гавань прервана: сначала укройся от опасности.")
+                break
+            end
+            local remaining = math.max(0, targetHealth - humanoid.Health)
+            if remaining <= 0 then break end
+            local ticksLeft = MOSS_TURTLE_SHELTER_TICKS - tickIndex + 1
+            local heal = math.min(remaining, math.ceil(remaining / ticksLeft))
+            humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + heal)
+            previousHealth = humanoid.Health
+        end
+        player:SetAttribute("MossTurtleShelterUntil", 0)
+        local restoredTotal = math.max(0, humanoid.Health - startHealth)
+        if restoredTotal > 0 then
+            tip(player, "Мохопанцирь восстановил " .. tostring(math.floor(restoredTotal + 0.5)) .. " ед. здоровья.")
+        end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    mossTurtleShelterReadyAt[player] = nil
+end)
+
 local function rollCompanionGift(biomeName, companionLevel, bondStage)
     local rewards = companionGiftRewardTables[biomeName]
     if not rewards then return nil end
@@ -3808,6 +3881,11 @@ end
 
     if action == "ActivateBrambleGuard" then
         activateBrambleGuard(player)
+        return
+    end
+
+    if action == "ActivateMossTurtleShelter" then
+        activateMossTurtleShelter(player)
         return
     end
 
