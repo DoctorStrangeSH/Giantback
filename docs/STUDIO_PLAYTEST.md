@@ -1049,3 +1049,17 @@ Reproduction steps / notes:
 - [ ] Move outside Dusk; confirm the ability does not activate.
 - [ ] Confirm the client-only lunar burst plays once per successful server heal and does not award inventory items or coins.
 - [ ] Test two players independently; confirm their cooldowns do not affect one another.
+
+
+## Companion abilities 4.1.3.3 — Crystal Wisp Prism Sense acceptance (30.11.2026)
+
+- [ ] Enter Crystal Grotto with Crystal Wisp owned and equipped; open its profile and activate Prism Sense.
+- [ ] Confirm both hidden prism veins appear and their existing ProximityPrompts become usable during the reveal.
+- [ ] Confirm the server still rejects collection without Prism Sense, with the wrong companion, outside the cave, out of range, or without the Pickaxe equipped.
+- [ ] Confirm the two existing veins remain renewable and award only their configured CrystalShard amounts.
+- [ ] Repeat with Uncommon, Rare, Epic and Legendary mutations; confirm reveal durations of 18, 20, 22 and 24 seconds.
+- [ ] Attempt to reactivate before 55 seconds; confirm cooldown blocks it.
+- [ ] Test two players activating at different times; confirm the reveal remains active until the last active window expires.
+- [ ] Confirm hidden veins return to Transparency = 1 and prompts disable after all active windows expire.
+- [ ] Rejoin and confirm no temporary Prism Sense state persists as a permanent unlock.
+- [ ] Inspect the profile ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
