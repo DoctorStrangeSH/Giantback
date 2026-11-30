@@ -2708,6 +2708,10 @@ local function init(player)
         player:SetAttribute("CompanionGiftBiome_" .. itemId, "")
         player:SetAttribute("CompanionGiftPet_" .. itemId, "")
     end
+    for _, companionId in COMPANION_IDS do
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeFound", false)
+        player:SetAttribute("Companion_" .. companionId .. "_KeepsakeMutation", "")
+    end
     for _, key in inventoryKeys do session.inventory[key] = 0 end
     session.inventory.CarrotSeed = 3
     session.inventory.StrawberrySeed = 2
@@ -3362,7 +3366,8 @@ local function searchCompanionGift(player, companionId)
     }
     tip(player, (pets[companionId] or "Питомец") .. " нашёл в биоме «" .. biomeName .. "»: "
         .. (rewardNames[reward.itemId] or reward.itemId) .. " ×" .. tostring(amount)
-        .. (isFirstDiscovery and " • Новая запись в дневнике!" or "!"))
+        .. (isFirstDiscovery and " • Новая запись в дневнике!"
+            or discoveredKeepsake and " • Новая реликвия мутации в альбоме!" or "!"))
     awardCompanionXp(player, companionId, 12)
 end
 
