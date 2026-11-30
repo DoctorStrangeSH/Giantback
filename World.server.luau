@@ -3656,6 +3656,7 @@ local function activateHarvestSprite(player)
         return tip(player, "Пока нет растущих культур. Тыквик поможет, когда на грядках появится урожай.")
     end
 
+    session.economyBusy = true
     for plotId in snapshots do session.farmActionBusy[plotId] = true end
     syncFarm(player)
     refreshFarmCity(player, session.cityModel)
@@ -3668,10 +3669,12 @@ local function activateHarvestSprite(player)
         syncFarm(player)
         refreshFarmCity(player, session.cityModel)
         for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+        session.economyBusy = false
         return tip(player, "Благословение не сохранилось. Время роста восстановлено — попробуй ещё раз.")
     end
 
     for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+    session.economyBusy = false
     harvestSpriteReadyAt[player] = now + HARVEST_SPRITE_COOLDOWN
     player:SetAttribute("HarvestSpriteCooldownUntil", harvestSpriteReadyAt[player])
     tip(player, "Тыквик пробудил грядки! Рост ускорен суммарно на " .. tostring(totalSavedSeconds) .. " сек.")
