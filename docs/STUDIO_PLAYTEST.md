@@ -1,3 +1,16 @@
+## Автоматический baseline — companion resource discovery 4.0 (30.11.2026)
+
+**HEAD:** `882cd131d69d60dcfcf3768d21e9adae0e01dca0`
+
+- GitHub Actions build-and-validate: **PASS**.
+- Ran 702 tests: **PASS**.
+- Проверка исходной библиотеки ассетов: **PASS**.
+- Сборка Roblox Place: **PASS**.
+- Проверка структуры Place и встроенных скриптов: **PASS**.
+- Артефакты сборки загружены GitHub Actions.
+- Компаньон подаёт локальный сигнал о ближайшем видимом ресурсе; автоматический сбор не добавлен.
+- Roblox Studio runtime/visual acceptance остаётся обязательной.
+
 ## Автоматический baseline — companion habitat habits 3.9 (30.11.2026)
 
 **HEAD:** `b509158ca40a5293bd3ddfeae251f9f345c6eaf9`
