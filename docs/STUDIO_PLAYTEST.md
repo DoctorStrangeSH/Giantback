@@ -1002,3 +1002,14 @@ Reproduction steps / notes:
 - [ ] Repeat at 375×667, 414×896, 568×320 landscape and 1920×1080.
 - [ ] Rotate/resize while the game is open: panel and buttons must recalculate without clipping or disappearing.
 - [ ] Confirm wrong answer, correct sequence, server result and close/cancel flows still work.
+
+
+## Companion discovery 4.1.1 — mutation keepsake acceptance (30.11.2026)
+
+- [ ] Equip a pet with a rolled mutation and search in its mutation's native biome; confirm the regular gift and one mutation keepsake are both saved.
+- [ ] Repeat the search after cooldown; confirm the keepsake is not awarded or announced a second time.
+- [ ] Search in another biome; confirm the normal biome gift may be found, but the mutation keepsake remains locked.
+- [ ] Rejoin the experience; confirm the keepsake remains open for the same pet and mutation.
+- [ ] On a test profile, simulate a failed DataStore save; confirm reward, cooldown and keepsake all roll back together.
+- [ ] Open the mutation codex and verify 0/9–9/9 keepsake progress and per-pet status.
+- [ ] Inspect the codex at 320×568, 375×667, 414×896, 568×320 and 1920×1080; confirm no clipped text or overlapping controls.
