@@ -3415,6 +3415,98 @@ Players.PlayerRemoving:Connect(function(player)
     mossTurtleShelterReadyAt[player] = nil
 end)
 
+-- Glowcap's lantern reveals nearby Rootvault hazards and lights dark passages.
+-- Detection is local, server-owned and never reveals resource nodes or duplicates Prism Sense.
+local glowcapLanternReadyAt = {}
+local GLOWCAP_LANTERN_DURATION = 12
+local GLOWCAP_LANTERN_COOLDOWN = 60
+local glowcapLanternRadius = {
+    ["Необычный"] = 22,
+    ["Редкий"] = 26,
+    ["Эпический"] = 30,
+    ["Легендарный"] = 34,
+}
+
+local function activateGlowcapLantern(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("Glowcap") ~= true or player:GetAttribute("Companion") ~= "Glowcap" then
+        return tip(player, "Сначала позови Светошляпа.")
+    end
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+    local inRootvault = rootvaultInside[player] == true
+    local inDusk = isPositionInsideBiome(root.Position, "Dusk")
+    if not inRootvault and not inDusk then
+        return tip(player, "Светошляп зажигает фонарь в Сумерках и Хранилище корней.")
+    end
+    local now = workspace:GetServerTimeNow()
+    local readyAt = glowcapLanternReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Светошляпу нужно немного времени, чтобы снова наполнить шляпку светом.")
+    end
+    local rarity = player:GetAttribute("Companion_Glowcap_MutationRarity")
+    local radius = glowcapLanternRadius[rarity] or 22
+    local untilTime = now + GLOWCAP_LANTERN_DURATION
+    glowcapLanternReadyAt[player] = now + GLOWCAP_LANTERN_COOLDOWN
+    player:SetAttribute("GlowcapLanternUntil", untilTime)
+    player:SetAttribute("GlowcapLanternCooldownUntil", now + GLOWCAP_LANTERN_COOLDOWN)
+
+    local light = Instance.new("PointLight")
+    light.Name = "GlowcapCompanionLantern"
+    light.Color = Color3.fromRGB(178, 255, 190)
+    light.Brightness = 2.2
+    light.Range = radius
+    light.Shadows = true
+    light.Parent = root
+
+    local revealed = {}
+    local function revealNearbyRootvaultHazards()
+        local rootvault = workspace:FindFirstChild("Rootvault")
+        if not rootvault then return end
+        for _, trap in rootvault:GetChildren() do
+            if trap:IsA("BasePart") and trap:GetAttribute("TrapDamage") ~= nil
+                and (trap.Position - root.Position).Magnitude <= radius then
+                if not revealed[trap] then
+                    local highlight = Instance.new("Highlight")
+                    highlight.Name = "GlowcapHazardReveal"
+                    highlight.Adornee = trap
+                    highlight.FillColor = Color3.fromRGB(255, 190, 92)
+                    highlight.OutlineColor = Color3.fromRGB(255, 236, 170)
+                    highlight.FillTransparency = 0.78
+                    highlight.OutlineTransparency = 0.08
+                    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    highlight.Parent = trap
+                    revealed[trap] = highlight
+                end
+            end
+        end
+    end
+
+    tip(player, "Светошляп зажёг фонарь на 12 секунд. Радиус света и поиска опасностей: " .. tostring(radius) .. " м.")
+    task.spawn(function()
+        while player.Parent and player.Character == character and root.Parent
+            and humanoid.Health > 0 and workspace:GetServerTimeNow() < untilTime do
+            if player:GetAttribute("Glowcap") ~= true or player:GetAttribute("Companion") ~= "Glowcap" then break end
+            if rootvaultInside[player] then
+                revealNearbyRootvaultHazards()
+            end
+            task.wait(0.25)
+        end
+        if light.Parent then light:Destroy() end
+        for trap, highlight in revealed do
+            if highlight and highlight.Parent then highlight:Destroy() end
+        end
+        if player.Parent then player:SetAttribute("GlowcapLanternUntil", 0) end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    glowcapLanternReadyAt[player] = nil
+end)
+
 local function rollCompanionGift(biomeName, companionLevel, bondStage)
     local rewards = companionGiftRewardTables[biomeName]
     if not rewards then return nil end
@@ -3886,6 +3978,11 @@ end
 
     if action == "ActivateMossTurtleShelter" then
         activateMossTurtleShelter(player)
+        return
+    end
+
+    if action == "ActivateGlowcapLantern" then
+        activateGlowcapLantern(player)
         return
     end
 
