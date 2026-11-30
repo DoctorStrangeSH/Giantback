@@ -1092,3 +1092,17 @@ Reproduction steps / notes:
 - [ ] Confirm traps retain their existing 1.25-second touch cooldown.
 - [ ] Confirm no damage is reduced when the guard is inactive or the player is outside supported hazard zones.
 - [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.6 — Moss Turtle Quiet Haven acceptance (30.11.2026)
+
+- [ ] Own Moss Turtle, equip it, enter Grove and take enough damage to leave room for the full heal.
+- [ ] Activate Quiet Haven; confirm health restores gradually across four one-second ticks, not as one instant burst.
+- [ ] Verify Uncommon/Rare/Epic/Legendary restore 9/10/11/12 health at most, never exceeding MaxHealth.
+- [ ] At full health, activate; confirm no cooldown is consumed.
+- [ ] Take damage during recovery; confirm the channel stops and no additional healing ticks occur.
+- [ ] Leave Grove during recovery; confirm the channel stops.
+- [ ] Unequip Moss Turtle or switch companion during recovery; confirm the channel stops.
+- [ ] Confirm activation is rejected outside Grove, including Dusk, Crystal Grotto and Rootvault.
+- [ ] Confirm the 60-second cooldown and independent cooldowns in a two-player session.
+- [ ] Confirm the Moth's Dusk healing and Bramble Bun's hazard reduction remain unchanged.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
