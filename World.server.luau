@@ -3577,6 +3577,75 @@ Players.PlayerRemoving:Connect(function(player)
     prismSenseReadyAt[player] = nil
 end)
 
+local brambleGuardUntil = {}
+local brambleGuardReadyAt = {}
+local BRAMBLE_GUARD_DURATION = 12
+local BRAMBLE_GUARD_COOLDOWN = 60
+local brambleGuardReduction = {
+    ["Необычный"] = 0.15,
+    ["Редкий"] = 0.20,
+    ["Эпический"] = 0.25,
+    ["Легендарный"] = 0.30,
+}
+
+local function getBrambleGuardReduction(player)
+    local rarity = player:GetAttribute("Companion_BrambleBun_MutationRarity")
+    return brambleGuardReduction[rarity] or 0.15
+end
+
+local function applyCompanionHazardDamage(player, humanoid, baseDamage)
+    local damage = math.max(0, tonumber(baseDamage) or 0)
+    local now = workspace:GetServerTimeNow()
+    local guardUntil = brambleGuardUntil[player] or 0
+    if now < guardUntil and damage > 0 then
+        local reduction = getBrambleGuardReduction(player)
+        local prevented = math.floor(damage * reduction + 0.5)
+        damage = math.max(1, damage - prevented)
+        tip(player, "Колючий оберег смягчил удар на " .. tostring(prevented) .. " ед.")
+    end
+    humanoid:TakeDamage(damage)
+end
+
+local function activateBrambleGuard(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("BrambleBun") ~= true or player:GetAttribute("Companion") ~= "BrambleBun" then
+        return tip(player, "Сначала позови Колючку.")
+    end
+    if player:GetAttribute("InRootvault") ~= true
+        and player:GetAttribute("InCrystalGrotto") ~= true
+        and player:GetAttribute("InCrystalEcho") ~= true then
+        return tip(player, "Колючий оберег пригодится в опасных подземельях.")
+    end
+
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or humanoid.Health <= 0 or not root then return end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = brambleGuardReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Колючке нужно ещё немного времени, чтобы восстановить оберег.")
+    end
+
+    local duration = BRAMBLE_GUARD_DURATION
+    brambleGuardUntil[player] = now + duration
+    brambleGuardReadyAt[player] = now + BRAMBLE_GUARD_COOLDOWN
+    player:SetAttribute("BrambleGuardUntil", brambleGuardUntil[player])
+    player:SetAttribute("BrambleGuardCooldownUntil", brambleGuardReadyAt[player])
+    tip(player, "Колючка укрыла тебя шипастым щитом на " .. tostring(duration) .. " сек. Защита от опасностей: " .. tostring(math.floor(getBrambleGuardReduction(player) * 100)) .. "%.")
+    task.delay(duration + 0.2, function()
+        if brambleGuardUntil[player] and brambleGuardUntil[player] <= workspace:GetServerTimeNow() then
+            player:SetAttribute("BrambleGuardUntil", 0)
+        end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    brambleGuardUntil[player] = nil
+    brambleGuardReadyAt[player] = nil
+end)
 local harvestSpriteReadyAt = {}
 local HARVEST_SPRITE_COOLDOWN = 180
 local harvestSpriteMutationReduction = {
@@ -3734,6 +3803,11 @@ end
 
     if action == "ActivateHarvestBlessing" then
         activateHarvestSprite(player)
+        return
+    end
+
+    if action == "ActivateBrambleGuard" then
+        activateBrambleGuard(player)
         return
     end
 
@@ -6710,7 +6784,7 @@ local function runCrystalFallEvent()
         local root = character and character:FindFirstChild("HumanoidRootPart")
         if humanoid and humanoid.Health > 0 and root
             and (root.Position - impactPosition).Magnitude <= 8 then
-            humanoid:TakeDamage(18)
+            applyCompanionHazardDamage(player, humanoid, 18)
             tip(player, "Кристальный обвал задел тебя! Уходи от красной отметки заранее.")
         end
     end
@@ -6742,7 +6816,7 @@ for _, trap in rootvault and rootvault:GetChildren() or {} do
             local now = os.clock()
             if rootvaultTrapCooldown[player] and now - rootvaultTrapCooldown[player] < 1.25 then return end
             rootvaultTrapCooldown[player] = now
-            humanoid:TakeDamage(math.clamp(tonumber(trap:GetAttribute("TrapDamage")) or 10, 1, 20))
+            applyCompanionHazardDamage(player, humanoid, math.clamp(tonumber(trap:GetAttribute("TrapDamage")) or 10, 1, 20))
             tip(player, "Ловушка! Следи за светящимися плитами.")
         end)
     end
