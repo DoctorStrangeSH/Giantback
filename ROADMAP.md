@@ -1561,3 +1561,17 @@
 - [ ] Verify all mutation tiers, exact health deltas, cooldown, zone boundaries and simultaneous hazards in Roblox Studio.
 - [ ] Confirm all other damage and healing behavior remains unchanged.
 - [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.6 — Moss Turtle Quiet Haven (30.11.2026)
+
+- [x] Add an explicit server-authoritative recovery action for the owned, equipped Moss Turtle.
+- [x] Restrict activation to the existing safe Grove biome; do not invent a stamina system.
+- [x] Restore health gradually over four one-second ticks, with 8 base healing and +1/+2/+3/+4 by mutation rarity, capped at 12 and MaxHealth.
+- [x] Interrupt the recovery if the player takes damage, leaves Grove, respawns, dies, or unequips Moss Turtle.
+- [x] Do not consume cooldown when the player is already at full health.
+- [x] Apply a 60-second per-player cooldown after valid activation.
+- [x] Add the ability card to the Moss Turtle companion profile; client sends no healing amounts.
+- [x] Add regression tests for ownership, biome, health cap, rarity scaling, interruption, cooldown and UI dispatch.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual health restoration, damage interruption, movement out of Grove, all mutation tiers and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
