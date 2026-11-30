@@ -1451,3 +1451,11 @@
 - [x] Keep gathering fully player-driven through existing server-validated prompts, tool checks, cooldowns and collection logic.
 - [x] Add source-contract tests for scan cadence, range, hidden-node filtering and cosmetic-only alert.
 - [ ] Verify actual node folder placement, repeat alerts after leaving/returning, and visual clarity in Roblox Studio.
+
+
+## UI acceptance gate — companion play overlay closure fix (30.11.2026)
+
+- [x] Move the companion mini-game overlay layout function into the lexical scope where its local overlay frame and button array are declared.
+- [x] Keep the function variable declared before the responsive layout callback consumes it.
+- [x] Add a regression test that enforces declaration/instance/function/call ordering and prevents accidental global assignment.
+- [ ] Verify overlay sizing and all three touch buttons at 320×568, 375×667, 414×896, 568×320 and desktop in Roblox Studio.
