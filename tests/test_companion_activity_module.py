@@ -68,6 +68,11 @@ class CompanionActivityModuleTests(unittest.TestCase):
         self.assertIn('activity.nextPlayfulAt = now + math.random(24, 40)', ACTIVITY)
         self.assertIn('activity.playfulUntil = 0', ACTIVITY)
 
+    def test_world_awareness_receives_companion_position_explicitly(self):
+        self.assertIn('local function update(owner, id, now, moving, isLocal, companionPosition)', ACTIVITY)
+        self.assertIn('companionActivity.update(owner, id, now, moving, owner == player, model:GetPivot().Position)', CLIENT)
+        self.assertIn('(decoration:GetPivot().Position - companionPosition).Magnitude', ACTIVITY)
+
     def test_equipped_fox_and_moth_notice_owner_island_decorations_nearby(self):
         self.assertIn('local wantedDecoration = id == "Fox" and "DecorativeTree" or "FlowerBed"', ACTIVITY)
         self.assertIn('decoration:GetAttribute("DecorationId") == wantedDecoration', ACTIVITY)
