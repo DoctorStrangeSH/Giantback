@@ -94,6 +94,14 @@ class CompanionActivityModuleTests(unittest.TestCase):
         self.assertIn('state.worldInterest = worldInterest', CLIENT)
         self.assertNotIn('FireServer(', ACTIVITY)
 
+    def test_nearby_resource_discovery_is_local_throttled_and_skips_hidden_nodes(self):
+        self.assertIn('activity.nextResourceCheckAt = now + 0.65', ACTIVITY)
+        self.assertIn('node:GetAttribute("PrismSenseHidden") ~= true', ACTIVITY)
+        self.assertIn('nearestDistance = 9', ACTIVITY)
+        self.assertIn('activity.nextResourceAlertAt = now + 18', ACTIVITY)
+        self.assertIn('return resting, sleeping, sniff, attention, curious, playful, worldInterest, resourceFound', ACTIVITY)
+        self.assertIn('resourceFound = companionActivity.update', CLIENT)
+
     def test_module_is_read_only_to_server_and_does_not_animate(self):
         for forbidden in ('FireServer(', 'InvokeServer(', 'DataStoreService', 'Instance.new(', 'RenderStepped:Connect', ':SetAttribute('):
             self.assertNotIn(forbidden, ACTIVITY)
