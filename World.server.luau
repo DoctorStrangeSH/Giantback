@@ -3485,7 +3485,7 @@ local function activateGlowcapLantern(player)
         end
     end
 
-    tip(player, "Светошляп зажёг фонарь на 12 секунд. Радиус света и поиска опасностей: " .. tostring(radius) .. " м.")
+    tip(player, "Светошляп зажёг фонарь на 12 секунд. Радиус света и поиска опасностей: " .. tostring(radius) .. " studs.")
     task.spawn(function()
         while player.Parent and player.Character == character and root.Parent
             and humanoid.Health > 0 and workspace:GetServerTimeNow() < untilTime do
