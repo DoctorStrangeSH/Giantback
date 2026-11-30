@@ -1546,3 +1546,18 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify crop timers, greenhouse interaction, all mutation tiers, multiplayer ownership and failed-save rollback in Roblox Studio.
 - [ ] Check the ability card and farm prompts on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.5 — Bramble Bun Thorn Guard (30.11.2026)
+
+- [x] Add an explicit server-authoritative guard action for the owned, equipped Bramble Bun.
+- [x] Restrict activation to Rootvault, Crystal Grotto and Crystal Echo hazard zones.
+- [x] Scale environmental damage reduction by mutation rarity: 15/20/25/30%.
+- [x] Keep the guard active for 12 seconds with a 60-second per-player cooldown.
+- [x] Route existing Crystal Grotto falling-crystal and Rootvault trap damage through one server-side mitigation helper.
+- [x] Keep a minimum of 1 damage so the guard cannot make players immune.
+- [x] Add an activation card to the Bramble Bun profile; no client-supplied damage or duration values are accepted.
+- [x] Add regression tests for eligibility, dungeon gating, rarity scaling, damage integration, cooldown and UI dispatch.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify all mutation tiers, exact health deltas, cooldown, zone boundaries and simultaneous hazards in Roblox Studio.
+- [ ] Confirm all other damage and healing behavior remains unchanged.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
