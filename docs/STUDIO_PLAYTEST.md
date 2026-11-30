@@ -1024,3 +1024,14 @@ Reproduction steps / notes:
 - [ ] Simulate a failed save; confirm the base reward, any extra item and cooldown all roll back together.
 - [ ] Open each companion profile and confirm the displayed habitat and chance match the server mutation attributes.
 - [ ] Check 320×568, 375×667, 414×896, 568×320 and 1920×1080 for clipping and overlap.
+
+
+## Companion abilities 4.1.3.1 — Fox scout acceptance (30.11.2026)
+
+- [ ] Equip Fox and start each of FoxCache01, FoxCache02 and FoxCache03; confirm the correct reward is granted exactly once.
+- [ ] On a profile without the first-seed flag, collect a cache; confirm the existing MoonSeed first-discovery behavior is preserved.
+- [ ] Attempt collection while another economy action is active; confirm no cache or inventory state changes.
+- [ ] Test with profile saving unavailable; confirm the player receives no reward and the cache remains active.
+- [ ] Simulate a save failure after the transaction starts; confirm item amount, Seed flag, active cache, search count and cooldown all restore.
+- [ ] Rejoin after a successful collection; confirm the cache rotation and cooldown persist.
+- [ ] Confirm Scout quest progress and Fox XP are granted only after successful persistence.
