@@ -1774,10 +1774,33 @@ local function renderPets()
             local talentText = selectedPet.id == "Fox" and (level >= 5 and "Острый нюх: поиск каждые 60 сек." or level >= 3 and "Чуткий нюх: поиск каждые 90 сек." or "Следопыт: ищет тайники в роще.")
                 or selectedPet.id == "Moth" and (level >= 5 and "Лунная аура: радиус лечения +4." or level >= 3 and "Лунная аура: радиус лечения +2." or "Лунная аура развивается вместе с дружбой.")
                 or selectedPet.id == "HarvestSprite" and "Благословение урожая: ускоряет рост культур на твоей ферме."
-                or (selectedPet.id == "BrambleBun" or selectedPet.id == "MossTurtle" or selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
+                or selectedPet.id == "BrambleBun" and "Колючий оберег: снижает урон от опасностей в подземельях."
+                or (selectedPet.id == "MossTurtle" or selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
 
+            if selectedPet.id == "BrambleBun" and owned then
+                local guardCard = card(body, "BrambleBunGuardCard", 88)
+                guardCard.BackgroundColor3 = Color3.fromRGB(232, 241, 220)
+                label(guardCard, "BrambleGuardTitle", "КОЛЮЧИЙ ОБЕРЕГ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local guardHint = label(guardCard, "BrambleGuardHint",
+                    "На 12 секунд уменьшает урон от ловушек и опасностей подземелий. Перезарядка — 60 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                guardHint.TextWrapped = true
+                guardHint.TextYAlignment = Enum.TextYAlignment.Top
+                local guardButton = button(guardCard, "ActivateBrambleGuard",
+                    player:GetAttribute("Companion") == "BrambleBun" and "АКТИВИРОВАТЬ ОБЕРЕГ" or "СНАЧАЛА ПОЗОВИ КОЛЮЧКУ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                guardButton.TextSize = 10
+                guardButton.Active = player:GetAttribute("Companion") == "BrambleBun"
+                guardButton.AutoButtonColor = guardButton.Active
+                guardButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "BrambleBun" then
+                        event:FireServer("ActivateBrambleGuard")
+                    end
+                end)
+            end
             if selectedPet.id == "HarvestSprite" and owned then
                 local harvestCard = card(body, "HarvestSpriteBlessingCard", 88)
                 harvestCard.BackgroundColor3 = Color3.fromRGB(250, 235, 205)
