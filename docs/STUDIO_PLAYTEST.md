@@ -1119,3 +1119,17 @@ Reproduction steps / notes:
 - [ ] Confirm no client-supplied radius, duration or trap list is accepted.
 - [ ] Confirm Bramble Bun hazard reduction and Crystal Wisp Prism Sense remain unchanged.
 - [ ] Inspect ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.8 — Dewdrop Living Rain acceptance (30.11.2026)
+
+- [ ] Own Dewdrop, equip it, stand within 24 studs of multiple growing plots on the owner's island and activate Living Rain.
+- [ ] Confirm only the nearest eligible growing crop is selected and its readyAt is reduced by 30/45/60/75 seconds for Uncommon/Rare/Epic/Legendary.
+- [ ] Confirm a ready crop, empty plot, locked plot, another player's plot and plots beyond 24 studs are never selected.
+- [ ] Confirm crop identity, plantedAt, seed inventory and harvest reward remain unchanged.
+- [ ] Confirm activation is rejected when Dewdrop is not owned/equipped or profile saving is unavailable.
+- [ ] Confirm 90-second cooldown begins only after a successful save.
+- [ ] Simulate save failure; confirm readyAt and farm visuals roll back and cooldown is not consumed.
+- [ ] Attempt planting/harvesting on the selected plot during the operation; confirm farmActionBusy prevents a race.
+- [ ] Confirm another player's farm and cooldown are unaffected in a two-player session.
+- [ ] Confirm Harvest Sprite Blessing continues to affect all growing crops independently.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
