@@ -1531,3 +1531,18 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify prompt visibility, local multiplayer behavior, resource restoration and cooldown in Roblox Studio.
 - [ ] Check the ability card and companion profile on mobile portrait, landscape and desktop.
+
+
+## Companion abilities 4.1.3.4 — Harvest Sprite Harvest Blessing (30.11.2026)
+
+- [x] Reuse the existing four saved farm plots and crop growth timestamps; no parallel farm or crop reward path.
+- [x] Require an owned and equipped Harvest Sprite, a loaded online profile, and proximity to the player's own farm.
+- [x] Accelerate only unlocked crops that are already growing and not yet ripe.
+- [x] Apply a bounded reduction of up to 90 seconds per plot; mutation rarity scales the reduction to 8/10/12/14% of remaining growth time.
+- [x] Use a 180-second server cooldown and reject activation when no growing crops are available.
+- [x] Serialize the operation against farm/economy actions; save changed timestamps atomically and restore them if saving fails.
+- [x] Add an activation card to the Harvest Sprite profile; the client sends no crop IDs or time values.
+- [x] Add regression tests for eligibility, farm proximity, rarity scaling, crop filtering, cooldown, save rollback and existing harvest reward flow.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify crop timers, greenhouse interaction, all mutation tiers, multiplayer ownership and failed-save rollback in Roblox Studio.
+- [ ] Check the ability card and farm prompts on mobile portrait, landscape and desktop.
