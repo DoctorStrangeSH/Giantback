@@ -994,3 +994,11 @@ Reproduction steps / notes:
 - [ ] Approach a PrismSenseHidden node without Prism Sense: verify the companion does not reveal it.
 - [ ] Confirm the player still needs the correct tool and the existing prompt; companion discovery never collects or grants resources.
 - [ ] Check performance with multiple ResourceNodes folders and on mobile devices.
+
+
+## UI acceptance gate — companion play overlay closure fix (30.11.2026)
+
+- [ ] Open the companion memory game on 320×568 and confirm all three buttons fit inside the panel with readable spacing.
+- [ ] Repeat at 375×667, 414×896, 568×320 landscape and 1920×1080.
+- [ ] Rotate/resize while the game is open: panel and buttons must recalculate without clipping or disappearing.
+- [ ] Confirm wrong answer, correct sequence, server result and close/cancel flows still work.
