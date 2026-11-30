@@ -47,6 +47,13 @@ class CompanionInteractionsModuleTests(unittest.TestCase):
         self.assertIn('showCompanionAttention = showCompanionAttention', INTERACTIONS)
         self.assertIn('local showCompanionAttention = interactions.showCompanionAttention', CLIENT)
 
+    def test_resource_discovery_uses_temporary_local_attention_bubble(self):
+        self.assertIn('local function showCompanionResourceFound(model, companionId)', INTERACTIONS)
+        self.assertIn('showCompanionAttention(model, companionId, "!")', INTERACTIONS)
+        self.assertIn('showCompanionResourceFound = showCompanionResourceFound', INTERACTIONS)
+        self.assertIn('if resourceFound and owner == player then showCompanionResourceFound(model, id) end', CLIENT)
+        self.assertNotIn('FireServer(', INTERACTIONS[INTERACTIONS.index('local function showCompanionResourceFound'):INTERACTIONS.index('local function playCompanionSearchStart')])
+
     def test_module_does_not_award_bond_or_replace_server_validator(self):
         for forbidden in ('DataStoreService', 'InvokeServer(', ':SetAttribute(', 'companionPetReadyAt'):
             self.assertNotIn(forbidden, INTERACTIONS)
