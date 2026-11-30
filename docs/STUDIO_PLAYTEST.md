@@ -948,3 +948,13 @@ Reproduction steps / notes:
 - [ ] Remove or move a decoration while the pet is nearby: verify the reaction safely expires.
 - [ ] Test with a guest nearby: only the local owner's equipped companion should react to the owner's own decorations.
 - [ ] Check 30/60 FPS and mobile; confirm proximity scanning is throttled and no extra RenderStepped loop is created.
+
+
+## Companion personality 3.9 — species-specific habitat habits (30.11.2026)
+
+- [ ] Equip Fox and stand near a placed DecorativeTree: verify alternating paw taps and curious tail movement; walk away and confirm it stops.
+- [ ] Equip Moth and stand near a FlowerBed: verify the existing wing flutter and flower-directed head tilt.
+- [ ] Equip MossTurtle and stand near a BirdBath: verify gentle paddling and raised-head response; ensure no false swimming while moving.
+- [ ] Move away, unequip, or remove each decoration: verify reactions expire and no stale state remains.
+- [ ] Place several matching decorations: verify the nearest one is selected.
+- [ ] Test 320/375/414 px mobile and desktop at 30/60 FPS; ensure the single follower render loop remains unchanged.
