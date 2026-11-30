@@ -3821,6 +3821,99 @@ local harvestSpriteMutationReduction = {
 }
 local HARVEST_SPRITE_MAX_REDUCTION = 90
 
+local dewdropRainReadyAt = {}
+local DEWDROP_RAIN_COOLDOWN = 90
+local dewdropRainSeconds = {
+    ["Необычный"] = 30,
+    ["Редкий"] = 45,
+    ["Эпический"] = 60,
+    ["Легендарный"] = 75,
+}
+
+local function activateDewdropRain(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Живительный дождь временно недоступен: профиль ещё не сохраняется.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции.")
+    end
+    if player:GetAttribute("Dewdrop") ~= true or player:GetAttribute("Companion") ~= "Dewdrop" then
+        return tip(player, "Сначала позови Росинку.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local farm = session.city and session.city.farm
+    local plots = farm and farm.plots
+    if type(plots) ~= "table" then return end
+    local cityModel = session.cityModel
+    local nearestPlotId, nearestDistance, nearestState
+    for _, plotId in farmPlotIds do
+        local state = plots[plotId]
+        local plotModel = cityModel and cityModel:FindFirstChild(plotId)
+        local anchor = plotModel and plotModel:FindFirstChild("PromptAnchor")
+        if state and isFarmPlotUnlocked(farm, plotId)
+            and not session.farmActionBusy[plotId]
+            and type(state.cropId) == "string" and state.cropId ~= ""
+            and cropDefinitions[state.cropId] and tonumber(state.readyAt)
+            and state.readyAt > os.time()
+            and anchor and anchor:IsA("BasePart") then
+            local distance = (root.Position - anchor.Position).Magnitude
+            if distance <= 24 and (not nearestDistance or distance < nearestDistance) then
+                nearestPlotId, nearestDistance, nearestState = plotId, distance, state
+            end
+        end
+    end
+    if not nearestPlotId then
+        return tip(player, "Подойди к своей ферме поближе к растущей культуре. Росинка поливает только одну грядку за раз.")
+    end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = dewdropRainReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Росинке нужно время, чтобы снова собрать волшебную воду.")
+    end
+
+    local mutationRarity = player:GetAttribute("Companion_Dewdrop_MutationRarity")
+    local seconds = dewdropRainSeconds[mutationRarity] or 30
+    local previousReadyAt = nearestState.readyAt
+    local previousBusy = session.farmActionBusy[nearestPlotId]
+    local reduction = math.min(seconds, math.max(0, math.floor(previousReadyAt - os.time())))
+    if reduction <= 0 then
+        return tip(player, "Эта культура уже почти созрела. Росинка найдёт другую грядку.")
+    end
+
+    session.economyBusy = true
+    session.farmActionBusy[nearestPlotId] = true
+    nearestState.readyAt = math.max(os.time(), previousReadyAt - reduction)
+    syncFarm(player)
+    refreshFarmCity(player, cityModel)
+
+    if not save(player) then
+        nearestState.readyAt = previousReadyAt
+        session.farmActionBusy[nearestPlotId] = previousBusy
+        syncFarm(player)
+        refreshFarmCity(player, cityModel)
+        session.economyBusy = false
+        return tip(player, "Живительный дождь не сохранился. Время роста восстановлено — попробуй ещё раз.")
+    end
+
+    session.farmActionBusy[nearestPlotId] = previousBusy
+    session.economyBusy = false
+    dewdropRainReadyAt[player] = now + DEWDROP_RAIN_COOLDOWN
+    player:SetAttribute("DewdropRainCooldownUntil", dewdropRainReadyAt[player])
+    tip(player, "Росинка полила " .. cropDefinitions[nearestState.cropId].displayName .. "! Рост ускорен на " .. tostring(reduction) .. " сек.")
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    dewdropRainReadyAt[player] = nil
+end)
+
 local function activateHarvestSprite(player)
     local session = sessions[player]
     if not session or player:GetAttribute("Ready") ~= true then return end
@@ -3983,6 +4076,11 @@ end
 
     if action == "ActivateGlowcapLantern" then
         activateGlowcapLantern(player)
+        return
+    end
+
+    if action == "ActivateDewdropRain" then
+        activateDewdropRain(player)
         return
     end
 
