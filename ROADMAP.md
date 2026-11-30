@@ -1429,3 +1429,14 @@
 - [x] Add a regression test that locks the function signature, caller argument, and distance calculation together.
 - [x] GitHub Actions: 697 gameplay/world contract tests passed; source asset validation, Roblox Place build, embedded-script validation and artifact upload passed.
 - [ ] Roblox Studio manual validation remains required for near/far detection, movement interruption, multiple decorations and mobile performance.
+
+
+## Companion personality 3.9 — species-specific habitat habits (30.11.2026)
+
+- [x] Expand throttled local habitat awareness to three existing species/decoration pairs: Fox/DecorativeTree, Moth/FlowerBed, MossTurtle/BirdBath.
+- [x] Give Fox a brief alternating paw-tap motion while investigating its tree habitat.
+- [x] Give MossTurtle gentle water-paddling and a raised-head look near the bird bath.
+- [x] Retain the Moth's flower-hover wing and head response.
+- [x] Keep all reactions local and cosmetic; no new prompts, remotes, rewards, inventory changes, or DataStore writes.
+- [x] Add regression coverage for habitat mapping and species-specific animation.
+- [ ] Verify near/far detection, animation priority, placement, and mobile performance in Roblox Studio.
