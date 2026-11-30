@@ -1,3 +1,15 @@
+## Автоматический baseline — companion world awareness runtime fix (30.11.2026)
+
+**HEAD:** `630e90fb9f092a12c6dd041e809960e76d68fbd0`
+
+- GitHub Actions build-and-validate: **2/2 PASS**.
+- 697 Python gameplay/world contract tests: **PASS**.
+- Проверка исходной библиотеки ассетов: **PASS**.
+- Сборка Roblox Place: **PASS**.
+- Проверка структуры Place и встроенных скриптов: **PASS**.
+- Артефакты сборки загружены GitHub Actions.
+- Исправлена передача координат питомца в CompanionActivity; ручная проверка в Roblox Studio остаётся обязательной.
+
 ## Автоматический baseline — Companion world awareness 3.8 (28.11.2026)
 
 **HEAD:** `b22fda51113c2403db57318f3767204a019d7b58`
