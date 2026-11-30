@@ -101,7 +101,8 @@ class CompanionAnimationModuleTests(unittest.TestCase):
 
     def test_fox_taps_paws_playfully_near_its_tree_habitat(self):
         self.assertIn('local leafTap = state.worldInterest == "Tree" and not moving and not petting', ANIMATION)
-        self.assertIn('math.sin(time * 8 + (offset.Position.X >= 0 and 0 or math.pi)) * 0.24', ANIMATION)
+        self.assertIn('if leafTap then', ANIMATION)
+        self.assertIn('stride = math.max(0, math.sin(time * 8 + (offset.Position.X >= 0 and 0 or math.pi))) * 0.24', ANIMATION)
 
     def test_moss_turtle_paddles_and_peeks_near_bird_bath(self):
         self.assertIn('local waterPaddle = state.worldInterest == "Water" and not moving', ANIMATION)
