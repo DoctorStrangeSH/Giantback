@@ -1473,3 +1473,18 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify first discovery, repeat search, wrong biome, reconnect persistence and failed-save rollback in Roblox Studio.
 - [ ] Inspect the codex on 320/375/414 px, 568×320 landscape and desktop.
+
+
+## Companion discovery 4.1.2 — mutation habitat talents (30.11.2026)
+
+- [x] Reuse each companion's existing server-rolled mutation; no new random mutation system.
+- [x] Add a habitat-only extra-item chance by mutation rarity: Uncommon 5%, Rare 10%, Epic 20%, Legendary 30%.
+- [x] Keep the bonus to at most +1 item per search; an existing lineage bonus takes precedence and cannot stack.
+- [x] Include the extra item in the existing inventory/cooldown save transaction and rollback path.
+- [x] Explain when the mutation or inherited lineage contributes the extra item.
+- [x] Show the mutation's native habitat and bonus chance in the companion profile.
+- [x] Add regression tests for rarity scaling, habitat gating, non-stacking, atomic persistence and profile copy.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify all four rarity tiers and wrong-biome behavior in Roblox Studio.
+- [ ] Check that lineage + mutation never grants more than +1, including when inventory is near its cap.
+- [ ] Inspect the profile on mobile portrait, landscape and desktop.
