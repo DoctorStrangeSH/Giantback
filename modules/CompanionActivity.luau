@@ -5,7 +5,7 @@ local CompanionActivity = {}
 function CompanionActivity.new()
     local companionActivity = setmetatable({}, {__mode = "k"})
 
-    local function update(owner, id, now, moving, isLocal)
+    local function update(owner, id, now, moving, isLocal, companionPosition)
         local activity = companionActivity[owner]
         if not activity or activity.companionId ~= id then
             local personality = owner:GetAttribute("Companion_" .. id .. "_Personality")
