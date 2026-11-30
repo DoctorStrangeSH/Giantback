@@ -1575,3 +1575,17 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify actual health restoration, damage interruption, movement out of Grove, all mutation tiers and multiplayer isolation in Roblox Studio.
 - [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.7 — Glowcap Lantern (30.11.2026)
+
+- [x] Add a server-authoritative lantern action for the owned, equipped Glowcap.
+- [x] Restrict activation to the existing Dusk biome or Rootvault instance.
+- [x] Attach a temporary green PointLight to the player's HumanoidRootPart for 12 seconds.
+- [x] Scale light and hazard reveal radius by mutation rarity: 22/26/30/34 studs.
+- [x] Reveal only nearby Rootvault parts carrying the existing TrapDamage attribute; do not reveal crystal resource nodes or duplicate Prism Sense.
+- [x] Add a 60-second server-side per-player cooldown.
+- [x] Remove the temporary light and all created hazard highlights when the effect ends or the character/companion becomes invalid.
+- [x] Add a companion profile card and regression tests.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual lighting, shadow quality, trap detection distance, effect cleanup and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card and light effect on mobile portrait, landscape and desktop.
