@@ -1778,6 +1778,30 @@ local function renderPets()
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
 
+            if selectedPet.id == "CrystalWisp" and owned then
+                local prismCard = card(body, "CrystalWispPrismSenseCard", 88)
+                label(prismCard, "PrismSenseTitle", "ПРИЗМЕННОЕ ЧУТЬЁ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local prismHint = label(prismCard, "PrismSenseHint",
+                    "Раскрывает скрытые кристальные жилы в Кристальной пещере.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                prismHint.TextWrapped = true
+                prismHint.TextYAlignment = Enum.TextYAlignment.Top
+                local prismButton = button(prismCard, "ActivatePrismSense",
+                    player:GetAttribute("Companion") == "CrystalWisp" and "ПРИЗВАТЬ ЧУТЬЁ" or "СНАЧАЛА ПОЗОВИ СВЕТЛЯКА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.water)
+                prismButton.TextSize = 10
+                prismButton.Active = player:GetAttribute("Companion") == "CrystalWisp"
+                prismButton.AutoButtonColor = prismButton.Active
+                prismButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "CrystalWisp" then
+                        event:FireServer("ActivatePrismSense")
+                    else
+                        tip("Сначала позови кристального светляка.")
+                    end
+                end)
+            end
+
             addInfo("НАСЛЕДСТВЕННЫЙ ПРИЗНАК",
                 owned and type(lineageName) == "string" and lineageName ~= ""
                     and (lineageName .. " · " .. tostring(lineageDescription or "Новый генетический признак"))
