@@ -1106,3 +1106,16 @@ Reproduction steps / notes:
 - [ ] Confirm the 60-second cooldown and independent cooldowns in a two-player session.
 - [ ] Confirm the Moth's Dusk healing and Bramble Bun's hazard reduction remain unchanged.
 - [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.7 — Glowcap Lantern acceptance (30.11.2026)
+
+- [ ] Own Glowcap, equip it, enter Dusk and activate the lantern; confirm a visible green light follows the character for 12 seconds.
+- [ ] Confirm activation is rejected on the home island, in Grove, Crystal Grotto and outside Rootvault.
+- [ ] In Rootvault, confirm only nearby BaseParts with TrapDamage are highlighted; parts beyond the mutation radius remain unchanged.
+- [ ] Verify Uncommon/Rare/Epic/Legendary radius values of 22/26/30/34 studs.
+- [ ] Confirm no crystal resource node or PrismSenseHidden state is changed by Glowcap.
+- [ ] Confirm the PointLight and all generated Highlights are removed after timeout, death, respawn, unequip or leaving the character.
+- [ ] Confirm the 60-second cooldown and independent cooldowns in a two-player session.
+- [ ] Confirm no client-supplied radius, duration or trap list is accepted.
+- [ ] Confirm Bramble Bun hazard reduction and Crystal Wisp Prism Sense remain unchanged.
+- [ ] Inspect ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
