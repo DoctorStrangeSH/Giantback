@@ -1488,3 +1488,16 @@
 - [ ] Verify all four rarity tiers and wrong-biome behavior in Roblox Studio.
 - [ ] Check that lineage + mutation never grants more than +1, including when inventory is near its cap.
 - [ ] Inspect the profile on mobile portrait, landscape and desktop.
+
+
+## Companion abilities 4.1.3.1 — Fox scout reliability (30.11.2026)
+
+- [x] Preserve the existing Fox cache route, three cache anchors, reward table, prompt and cooldown progression.
+- [x] Reject cache collection while the profile is offline or another economy transaction is running.
+- [x] Snapshot reward amount, first-seed flag, active cache, search count and cooldown before applying the reward.
+- [x] Commit cache reward and search state together through the existing profile save.
+- [x] Roll back item, seed attribute, cache availability, search count and cooldown if saving fails.
+- [x] Award Scout quest progress and Fox XP only after a successful save.
+- [x] Add source-contract tests for validation, transaction snapshots, rollback and post-save progression.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify first-seed reward, each of the three caches, repeat cooldown, reconnect persistence and failed-save rollback in Roblox Studio.
