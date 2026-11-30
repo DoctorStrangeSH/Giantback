@@ -1420,3 +1420,12 @@
 - [x] Keep the behavior cosmetic and local; no remote events, rewards, inventory changes, or DataStore writes.
 - [x] Add source-contract tests for target filtering, scan throttling, and animation handoff.
 - [ ] Verify in Roblox Studio near/far, multiple decorations, movement interruption, and mobile performance.
+
+
+## Companion world awareness 3.8 — runtime contract correction (30.11.2026)
+
+- [x] Pass the equipped companion's current world position explicitly into the local activity scheduler.
+- [x] Declare and consume that position in the scheduler before measuring distance to island decorations.
+- [x] Add a regression test that locks the function signature, caller argument, and distance calculation together.
+- [x] GitHub Actions: 697 gameplay/world contract tests passed; source asset validation, Roblox Place build, embedded-script validation and artifact upload passed.
+- [ ] Roblox Studio manual validation remains required for near/far detection, movement interruption, multiple decorations and mobile performance.
