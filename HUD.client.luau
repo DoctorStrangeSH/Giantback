@@ -1775,9 +1775,33 @@ local function renderPets()
                 or selectedPet.id == "Moth" and (level >= 5 and "Лунная аура: радиус лечения +4." or level >= 3 and "Лунная аура: радиус лечения +2." or "Лунная аура развивается вместе с дружбой.")
                 or selectedPet.id == "HarvestSprite" and "Благословение урожая: ускоряет рост культур на твоей ферме."
                 or selectedPet.id == "BrambleBun" and "Колючий оберег: снижает урон от опасностей в подземельях."
-                or (selectedPet.id == "MossTurtle" or selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
+                or selectedPet.id == "MossTurtle" and "Тихая гавань: постепенно восстанавливает здоровье в Роще."
+                or (selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
+
+            if selectedPet.id == "MossTurtle" and owned then
+                local shelterCard = card(body, "MossTurtleShelterCard", 88)
+                shelterCard.BackgroundColor3 = Color3.fromRGB(221, 235, 213)
+                label(shelterCard, "MossTurtleShelterTitle", "ТИХАЯ ГАВАНЬ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local shelterHint = label(shelterCard, "MossTurtleShelterHint",
+                    "В Роще постепенно восстанавливает 8–12 здоровья за 4 секунды. Перезарядка — 60 секунд. Прерывается при получении урона.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                shelterHint.TextWrapped = true
+                shelterHint.TextYAlignment = Enum.TextYAlignment.Top
+                local shelterButton = button(shelterCard, "ActivateMossTurtleShelter",
+                    player:GetAttribute("Companion") == "MossTurtle" and "ОТКРЫТЬ ТИХУЮ ГАВАНЬ" or "СНАЧАЛА ПОЗОВИ МОХОПАНЦИРЯ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                shelterButton.TextSize = 10
+                shelterButton.Active = player:GetAttribute("Companion") == "MossTurtle"
+                shelterButton.AutoButtonColor = shelterButton.Active
+                shelterButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "MossTurtle" then
+                        event:FireServer("ActivateMossTurtleShelter")
+                    end
+                end)
+            end
 
             if selectedPet.id == "BrambleBun" and owned then
                 local guardCard = card(body, "BrambleBunGuardCard", 88)
