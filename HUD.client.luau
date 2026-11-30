@@ -1,19 +1,3 @@
-updatePlayOverlayLayout = function()
-    local camera = workspace.CurrentCamera
-    if not camera then return end
-    local viewport = camera.ViewportSize
-    local width = math.max(240, math.min(340, viewport.X - 24))
-    local height = math.max(180, math.min(210, viewport.Y - 24))
-    playOverlay.Size = UDim2.fromOffset(width, height)
-    playOverlay.Position = UDim2.fromScale(0.5, 0.5)
-    local buttonWidth = math.min(88, math.floor((width - 56) / 3))
-    local gap = (width - buttonWidth * 3) / 4
-    for index, item in playButtons do
-        item.Size = UDim2.fromOffset(buttonWidth, 58)
-        item.Position = UDim2.fromOffset(gap + (index - 1) * (buttonWidth + gap), height - 72)
-    end
-end
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -3361,6 +3345,22 @@ for index, symbol in playSymbols do
             playHint.Text = "Верно! Ещё " .. tostring(#activePlay.sequence - playNextIndex + 1) .. "!"
         end
     end)
+end
+
+updatePlayOverlayLayout = function()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local width = math.max(240, math.min(340, viewport.X - 24))
+    local height = math.max(180, math.min(210, viewport.Y - 24))
+    playOverlay.Size = UDim2.fromOffset(width, height)
+    playOverlay.Position = UDim2.fromScale(0.5, 0.5)
+    local buttonWidth = math.min(88, math.floor((width - 56) / 3))
+    local gap = (width - buttonWidth * 3) / 4
+    for index, item in playButtons do
+        item.Size = UDim2.fromOffset(buttonWidth, 58)
+        item.Position = UDim2.fromOffset(gap + (index - 1) * (buttonWidth + gap), height - 72)
+    end
 end
 
 updatePlayOverlayLayout()
