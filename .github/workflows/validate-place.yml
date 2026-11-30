@@ -6,10 +6,13 @@ on:
       - main
       - feat/cozy-world-visual-pass
       - feature/personal-island-greenhouse
+      - fix/mobile-modal-safe-area
   pull_request:
     branches:
       - main
+      - fix/mobile-modal-safe-area
       - feat/cozy-world-visual-pass
+      - feature/personal-island-greenhouse
 
 permissions:
   contents: read
@@ -370,7 +373,8 @@ jobs:
               "MothAbilityBurstLocal",
               "LunarSpark",
               "local function playMothAbilityBurst",
-              "mothAbility and 21 or 11.5",
+              "mothAbility and 21 or playful and 15 or state.worldInterest == \"Flowers\" and 16 or 11.5",
+              "mothAbility and 0.76 or playful and 0.58 or state.worldInterest == \"Flowers\" and 0.56 or 0.42",
               "light.Range = mothAbility and 14 or 9",
               "Chest bib",
               "Cheek fluff",
@@ -425,7 +429,17 @@ jobs:
               "ScentMote",
               "Лисёнок нашёл тайник! Иди по золотым следам.",
               "foxSniffUntil",
-              "sniffing and 9 or 4.2",
+              '(sniffing or state.worldInterest == "Tree") and 7.2 or 4.2',
+              'local worldTargets = {',
+              'MossTurtle = {decoration = "BirdBath", interest = "Water"}',
+              'local wantedDecoration = target.decoration',
+              'local leafTap = state.worldInterest == "Tree" and not moving and not petting',
+              'local waterPaddle = state.worldInterest == "Water" and not moving',
+              'activity.nextResourceCheckAt = now + 0.65',
+              'node:GetAttribute("PrismSenseHidden") ~= true',
+              'local function showCompanionResourceFound(model, companionId)',
+              'showCompanionAttention(model, companionId, "!")',
+              'activity.nextWorldCheckAt = now + 0.4',
               "MoonSeed",
               'itemId = "MoonSeed"',
               "FoxCache01",
