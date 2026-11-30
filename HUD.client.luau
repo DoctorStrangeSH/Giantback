@@ -1773,10 +1773,33 @@ local function renderPets()
             addInfo("ТАЛАНТ МУТАЦИИ", mutationTalentText, 58)
             local talentText = selectedPet.id == "Fox" and (level >= 5 and "Острый нюх: поиск каждые 60 сек." or level >= 3 and "Чуткий нюх: поиск каждые 90 сек." or "Следопыт: ищет тайники в роще.")
                 or selectedPet.id == "Moth" and (level >= 5 and "Лунная аура: радиус лечения +4." or level >= 3 and "Лунная аура: радиус лечения +2." or "Лунная аура развивается вместе с дружбой.")
-                or selectedPet.id == "HarvestSprite" and "Осенний огонёк: уникальный сезонный спутник."
+                or selectedPet.id == "HarvestSprite" and "Благословение урожая: ускоряет рост культур на твоей ферме."
                 or (selectedPet.id == "BrambleBun" or selectedPet.id == "MossTurtle" or selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
+
+            if selectedPet.id == "HarvestSprite" and owned then
+                local harvestCard = card(body, "HarvestSpriteBlessingCard", 88)
+                harvestCard.BackgroundColor3 = Color3.fromRGB(250, 235, 205)
+                label(harvestCard, "HarvestBlessingTitle", "БЛАГОСЛОВЕНИЕ УРОЖАЯ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local harvestHint = label(harvestCard, "HarvestBlessingHint",
+                    "Ускоряет рост всех созревающих культур на твоей ферме.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                harvestHint.TextWrapped = true
+                harvestHint.TextYAlignment = Enum.TextYAlignment.Top
+                local harvestButton = button(harvestCard, "ActivateHarvestBlessing",
+                    player:GetAttribute("Companion") == "HarvestSprite" and "ПРИЗВАТЬ БЛАГОСЛОВЕНИЕ" or "СНАЧАЛА ПОЗОВИ ТЫКВИКА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.gold)
+                harvestButton.TextSize = 10
+                harvestButton.Active = player:GetAttribute("Companion") == "HarvestSprite"
+                harvestButton.AutoButtonColor = harvestButton.Active
+                harvestButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "HarvestSprite" then
+                        event:FireServer("ActivateHarvestBlessing")
+                    end
+                end)
+            end
 
             if selectedPet.id == "CrystalWisp" and owned then
                 local prismCard = card(body, "CrystalWispPrismSenseCard", 88)
