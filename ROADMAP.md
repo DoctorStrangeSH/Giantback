@@ -1516,3 +1516,18 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify actual health restoration, mutation tiers, cooldown and zone boundaries in Roblox Studio.
 - [ ] Confirm the pulse does not trigger when Moth is owned but not equipped, or outside Dusk.
+
+
+## Companion abilities 4.1.3.3 — Crystal Wisp Prism Sense (30.11.2026)
+
+- [x] Reuse the existing PrismSenseHidden resource definitions and CompanionAnimation PrismSenseUntil animation state.
+- [x] Add an explicit server-validated ActivatePrismSense action; require owned + equipped Crystal Wisp and entry into Crystal Grotto / Echo Chamber.
+- [x] Reveal only the existing hidden crystal resource nodes; enable their existing prompts for the reveal window.
+- [x] Hide the nodes again when no player's reveal window remains active.
+- [x] Set an 18-second base duration and 55-second cooldown; mutation rarity extends duration by 0/2/4/6 seconds.
+- [x] Add an activation control to the Crystal Wisp companion profile.
+- [x] Keep harvesting server-authoritative: hidden-node prompts still validate each player's own PrismSenseUntil and existing cave/tool/range requirements.
+- [x] Add regression tests for eligibility, cooldown, mutation duration, reveal/restore, dispatch and existing harvest validation.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify prompt visibility, local multiplayer behavior, resource restoration and cooldown in Roblox Studio.
+- [ ] Check the ability card and companion profile on mobile portrait, landscape and desktop.
