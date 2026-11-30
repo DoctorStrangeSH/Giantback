@@ -77,7 +77,11 @@ class CompanionActivityModuleTests(unittest.TestCase):
         self.assertIn('(decoration:GetPivot().Position - companionPosition).Magnitude', ACTIVITY)
 
     def test_equipped_fox_and_moth_notice_owner_island_decorations_nearby(self):
-        self.assertIn('local wantedDecoration = id == "Fox" and "DecorativeTree" or "FlowerBed"', ACTIVITY)
+        self.assertIn('local worldTargets = {', ACTIVITY)
+        self.assertIn('Fox = {decoration = "DecorativeTree", interest = "Tree"}', ACTIVITY)
+        self.assertIn('Moth = {decoration = "FlowerBed", interest = "Flowers"}', ACTIVITY)
+        self.assertIn('MossTurtle = {decoration = "BirdBath", interest = "Water"}', ACTIVITY)
+        self.assertIn('local wantedDecoration = target.decoration', ACTIVITY)
         self.assertIn('decoration:GetAttribute("DecorationId") == wantedDecoration', ACTIVITY)
         self.assertIn('nearestDistance = 8', ACTIVITY)
         self.assertIn('activity.nextWorldCheckAt = now + 0.4', ACTIVITY)
