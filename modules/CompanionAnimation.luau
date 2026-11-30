@@ -101,7 +101,9 @@ function CompanionAnimation.animate(model, state, time, moving, resting, player,
                     transform = aroundPoint(tailHinge, tailRotation)
                 elseif part.Name == "Paw" or part.Name == "Paw toe" then
                     local growthStride = ({[1] = 0.82, [2] = 1, [3] = 1.12})[growthStage]
-                    local stride = resting and 0 or moving and 0.32 or sniffing and 0.16 or petting and 0.11 or 0.055
+                    local leafTap = state.worldInterest == "Tree" and not moving and not petting
+                    local stride = leafTap and math.max(0, math.sin(time * 8 + (offset.Position.X >= 0 and 0 or math.pi))) * 0.24
+                        or resting and 0 or moving and 0.32 or sniffing and 0.16 or petting and 0.11 or 0.055
                     stride *= growthStride
                     local phase = (math.abs(offset.Position.X) + math.abs(offset.Position.Z)) * 1.8
                     local step = math.sin(time * (moving and 10 or sniffing and 8 or petting and 7 or 2.4) + phase) * stride
@@ -240,12 +242,14 @@ function CompanionAnimation.animate(model, state, time, moving, resting, player,
                 if part.Name == "Body" or part.Name == "Shell" then
                     transform = CFrame.new(0, bob, 0) * aroundPoint(offset.Position, CFrame.Angles(math.sin(time * 1.35) * 0.018, 0, math.sin(time * 1.1) * 0.025))
                 elseif part.Name == "Head" then
-                    local peek = state.sleeping and -0.16 or state.curious and 0.13 or math.sin(time * (petting and 6 or 1.8)) * (petting and 0.11 or 0.045)
+                    local peek = state.sleeping and -0.16 or state.worldInterest == "Water" and 0.18 or state.curious and 0.13 or math.sin(time * (petting and 6 or 1.8)) * (petting and 0.11 or 0.045)
                     transform = CFrame.new(0, bob, 0) * aroundPoint(offset.Position, CFrame.Angles(peek, 0, math.sin(time * 1.2) * 0.025))
                 elseif part.Name == "Foot" then
                     local side = offset.Position.X >= 0 and 1 or -1
                     local front = offset.Position.Z < 0 and 1 or -1
-                    local paddle = moving and math.sin(time * 6.5 + side * front) * 0.16
+                    local waterPaddle = state.worldInterest == "Water" and not moving
+                    local paddle = waterPaddle and math.sin(time * 4.2 + side * front) * 0.13
+                        or moving and math.sin(time * 6.5 + side * front) * 0.16
                         or petting and math.sin(time * 4.5 + side * front) * 0.055 or 0
                     transform = CFrame.new(0, bob + math.max(0, paddle) * 0.12, 0) * aroundPoint(offset.Position, CFrame.Angles(paddle, 0, side * paddle * 0.25))
                 elseif part.Name == "Tail" then
