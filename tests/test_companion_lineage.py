@@ -50,7 +50,8 @@ class CompanionLineageTests(unittest.TestCase):
             self.assertIn(marker, WORLD)
 
     def test_discovery_rewards_are_applied_to_future_gift_searches(self):
-        self.assertIn("if lineage and lineage.biome == biomeName then amount += 1 end", WORLD)
+        self.assertIn("local hasLineageBonus = lineage ~= nil and lineage.biome == biomeName", WORLD)
+        self.assertIn("if hasLineageBonus or hasMutationBonus then amount += 1 end", WORLD)
         self.assertIn('event:FireClient(player, "CompanionLineageDiscovered"', WORLD)
 
     def test_profile_shows_pair_requirements_and_gates_experiment(self):

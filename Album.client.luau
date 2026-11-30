@@ -953,6 +953,12 @@ end)
 player:GetAttributeChangedSignal("MoonGateOpen"):Connect(function()
     if player:GetAttribute("MoonGateOpen") then celebrateMothAbility() end
 end)
+player:GetAttributeChangedSignal("MothLunarMendUntil"):Connect(function()
+    local untilTime = tonumber(player:GetAttribute("MothLunarMendUntil")) or 0
+    if untilTime > workspace:GetServerTimeNow() and player:GetAttribute("Companion") == "Moth" then
+        playMothAbilityBurst(models[player])
+    end
+end)
 player:GetAttributeChangedSignal("Companion"):Connect(function()
     if player:GetAttribute("Companion") ~= "Moth" then
         pendingMothBurst = false

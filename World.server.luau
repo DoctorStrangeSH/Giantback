@@ -830,6 +830,21 @@ local function rollCompanionMutation(companionId, biomeId)
     return eligible[1].id
 end
 
+-- A mutation grants a small once-per-search chance to find one extra item,
+-- but only in the habitat that awakened that exact form. Lineage bonuses
+-- take precedence so the two systems never stack into runaway farming.
+local mutationGiftBonusChance = {
+    ["Необычный"] = 5,
+    ["Редкий"] = 10,
+    ["Эпический"] = 20,
+    ["Легендарный"] = 30,
+}
+
+local function getMutationGiftBonusChance(definition, biomeName)
+    if type(definition) ~= "table" or definition.biome ~= biomeName then return 0 end
+    return mutationGiftBonusChance[definition.rarity] or 0
+end
+
 local function ensureCompanionMutation(player, companionId)
     local session = sessions[player]
     if not session or player:GetAttribute(companionId) ~= true then return false end
@@ -3018,6 +3033,12 @@ local function collectFoxCache(player, cacheId)
     if typeof(cacheId) ~= "string" or not foxCacheIdSet[cacheId] then return end
     local session = sessions[player]
     if not session or not player:GetAttribute("Ready") then return end
+    if not session.online then
+        return tip(player, "Тайник пока нельзя забрать: сохранение профиля временно недоступно.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции с предметами.")
+    end
     if session.foxCacheActiveId ~= cacheId then return end
     if player:GetAttribute("Companion") ~= "Fox" then
         return tip(player, "Позови лисёнка, чтобы забрать найденный тайник.")
@@ -3031,33 +3052,49 @@ local function collectFoxCache(player, cacheId)
     if (root.Position - anchor.Position).Magnitude > 10 then return end
 
     local reward = foxCacheRewards[cacheId]
-    if not reward then return end
+    if not reward or not table.find(inventoryKeys, reward.itemId) then return end
     local itemId = reward.itemId
-    local amount = reward.amount
-    if not player:GetAttribute("Seed") then
+    local amount = math.max(1, math.floor(tonumber(reward.amount) or 1))
+    local previousSeed = player:GetAttribute("Seed") == true
+    if not previousSeed then
         itemId = "MoonSeed"
         amount = 1
-        player:SetAttribute("Seed", true)
     end
 
-    session.inventory[itemId] = (session.inventory[itemId] or 0) + amount
+    local previousAmount = math.max(0, math.floor(tonumber(session.inventory[itemId]) or 0))
+    local previousCacheId = session.foxCacheActiveId
+    local previousSearchCount = session.foxSearchCount
+    local previousReadyAt = session.foxSearchReadyAt
+    local foxLevel = tonumber(player:GetAttribute("Companion_Fox_Level")) or 1
+    session.economyBusy = true
+    session.inventory[itemId] = previousAmount + amount
     session.foxCacheActiveId = nil
     session.foxSearchCount += 1
-    local foxLevel = tonumber(player:GetAttribute("Companion_Fox_Level")) or 1
     session.foxSearchReadyAt = os.time() + foxScoutCooldownForLevel(foxLevel)
+    if not previousSeed then player:SetAttribute("Seed", true) end
     syncInventory(player)
     syncFoxScout(player)
 
+    if not save(player) then
+        session.inventory[itemId] = previousAmount
+        session.foxCacheActiveId = previousCacheId
+        session.foxSearchCount = previousSearchCount
+        session.foxSearchReadyAt = previousReadyAt
+        player:SetAttribute("Seed", previousSeed)
+        syncInventory(player)
+        syncFoxScout(player)
+        session.economyBusy = false
+        return tip(player, "Тайник не сохранился. Находка и время поиска восстановлены — попробуй ещё раз.")
+    end
+
+    session.economyBusy = false
     local rewardNames = {
         MoonSeed = "лунное семя",
         SunPetal = "солнечные лепестки",
         Wood = "дерево",
         CarrotSeed = "семена моркови",
     }
-    tip(player, "Лисёнок нашёл: " .. rewardNames[itemId] .. " ×" .. tostring(amount) .. "!")
-    if session.online and not save(player) then
-        warn("Fox cache reward save will be retried:", player.UserId, cacheId)
-    end
+    tip(player, "Лисёнок нашёл: " .. (rewardNames[itemId] or itemId) .. " ×" .. tostring(amount) .. "!")
     addDailyQuestProgress(player, "Scout", 1)
     awardCompanionXp(player, "Fox", 30)
 end
@@ -3257,6 +3294,219 @@ local function getCompanionGiftBiome(position)
     return nil
 end
 
+-- The Moth's first active gameplay talent is a small, server-authoritative
+-- restorative pulse. It only works while the Moth is equipped in Dusk.
+-- Mutation rarity improves the pulse slightly, never beyond a safe cap.
+local mothLunarMendReadyAt = {}
+local MOTH_LUNAR_MEND_COOLDOWN = 45
+local MOTH_LUNAR_MEND_BASE = 6
+local mothLunarMendMutationBonus = {
+    ["Необычный"] = 1,
+    ["Редкий"] = 2,
+    ["Эпический"] = 3,
+    ["Легендарный"] = 4,
+}
+
+task.spawn(function()
+    while task.wait(3) do
+        local now = os.clock()
+        for _, player in Players:GetPlayers() do
+            local readyAt = mothLunarMendReadyAt[player] or 0
+            if now >= readyAt and player:GetAttribute("Ready") == true
+                and player:GetAttribute("Moth") == true
+                and player:GetAttribute("Companion") == "Moth" then
+                local character = player.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                if root and humanoid and humanoid.Health > 0
+                    and humanoid.Health < humanoid.MaxHealth
+                    and isPositionInsideBiome(root.Position, "Dusk") then
+                    local mutationRarity = player:GetAttribute("Companion_Moth_MutationRarity")
+                    local mutationBonus = mothLunarMendMutationBonus[mutationRarity] or 0
+                    local healAmount = math.min(MOTH_LUNAR_MEND_BASE + mutationBonus, 10)
+                    local beforeHealth = humanoid.Health
+                    humanoid.Health = math.min(humanoid.MaxHealth, beforeHealth + healAmount)
+                    local restored = math.max(0, humanoid.Health - beforeHealth)
+                    if restored > 0 then
+                        mothLunarMendReadyAt[player] = now + MOTH_LUNAR_MEND_COOLDOWN
+                        player:SetAttribute("MothLunarMendUntil", workspace:GetServerTimeNow() + 2.4)
+                        tip(player, "Лунная моль восстановила " .. tostring(math.floor(restored)) .. " ед. здоровья.")
+                    end
+                end
+            end
+        end
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    mothLunarMendReadyAt[player] = nil
+end)
+
+-- Moss Turtle's shelter is a gradual recovery channel in the safe Grove biome.
+-- It is deliberately separate from the Moth's automatic Dusk pulse and Bramble's hazard guard.
+local mossTurtleShelterReadyAt = {}
+local MOSS_TURTLE_SHELTER_COOLDOWN = 60
+local MOSS_TURTLE_SHELTER_TICKS = 4
+local mossTurtleShelterBonus = {
+    ["Необычный"] = 1,
+    ["Редкий"] = 2,
+    ["Эпический"] = 3,
+    ["Легендарный"] = 4,
+}
+
+local function activateMossTurtleShelter(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("MossTurtle") ~= true or player:GetAttribute("Companion") ~= "MossTurtle" then
+        return tip(player, "Сначала позови Мохопанциря.")
+    end
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or humanoid.Health <= 0 or not root then return end
+    if not isPositionInsideBiome(root.Position, "Grove") then
+        return tip(player, "Мохопанцирь раскрывает тихую гавань только в безопасной Роще.")
+    end
+    if humanoid.Health >= humanoid.MaxHealth then
+        return tip(player, "Ты уже полон сил. Тихая гавань пока не нужна.")
+    end
+    local now = os.clock()
+    local readyAt = mossTurtleShelterReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Мохопанцирю нужно время, чтобы снова вырастить мох.")
+    end
+    local rarity = player:GetAttribute("Companion_MossTurtle_MutationRarity")
+    local totalHealing = math.min(12, 8 + (mossTurtleShelterBonus[rarity] or 0))
+    local targetHealth = math.min(humanoid.MaxHealth, humanoid.Health + totalHealing)
+    local previousHealth = humanoid.Health
+    mossTurtleShelterReadyAt[player] = now + MOSS_TURTLE_SHELTER_COOLDOWN
+    player:SetAttribute("MossTurtleShelterUntil", workspace:GetServerTimeNow() + MOSS_TURTLE_SHELTER_TICKS)
+    player:SetAttribute("MossTurtleShelterCooldownUntil", workspace:GetServerTimeNow() + MOSS_TURTLE_SHELTER_COOLDOWN)
+    tip(player, "Мохопанцирь укрыл тебя тихой гаванью. Восстановление займёт 4 секунды.")
+    task.spawn(function()
+        local startHealth = previousHealth
+        for tickIndex = 1, MOSS_TURTLE_SHELTER_TICKS do
+            task.wait(1)
+            if not player.Parent or player.Character ~= character or player:GetAttribute("Ready") ~= true
+                or player:GetAttribute("MossTurtle") ~= true or player:GetAttribute("Companion") ~= "MossTurtle"
+                or not root.Parent or humanoid.Health <= 0 or not isPositionInsideBiome(root.Position, "Grove") then
+                break
+            end
+            if humanoid.Health < previousHealth - 0.01 then
+                tip(player, "Тихая гавань прервана: сначала укройся от опасности.")
+                break
+            end
+            local remaining = math.max(0, targetHealth - humanoid.Health)
+            if remaining <= 0 then break end
+            local ticksLeft = MOSS_TURTLE_SHELTER_TICKS - tickIndex + 1
+            local heal = math.min(remaining, math.ceil(remaining / ticksLeft))
+            humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + heal)
+            previousHealth = humanoid.Health
+        end
+        player:SetAttribute("MossTurtleShelterUntil", 0)
+        local restoredTotal = math.max(0, humanoid.Health - startHealth)
+        if restoredTotal > 0 then
+            tip(player, "Мохопанцирь восстановил " .. tostring(math.floor(restoredTotal + 0.5)) .. " ед. здоровья.")
+        end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    mossTurtleShelterReadyAt[player] = nil
+end)
+
+-- Glowcap's lantern reveals nearby Rootvault hazards and lights dark passages.
+-- Detection is local, server-owned and never reveals resource nodes or duplicates Prism Sense.
+local glowcapLanternReadyAt = {}
+local GLOWCAP_LANTERN_DURATION = 12
+local GLOWCAP_LANTERN_COOLDOWN = 60
+local glowcapLanternRadius = {
+    ["Необычный"] = 22,
+    ["Редкий"] = 26,
+    ["Эпический"] = 30,
+    ["Легендарный"] = 34,
+}
+
+local function activateGlowcapLantern(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("Glowcap") ~= true or player:GetAttribute("Companion") ~= "Glowcap" then
+        return tip(player, "Сначала позови Светошляпа.")
+    end
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+    local inRootvault = rootvaultInside[player] == true
+    local inDusk = isPositionInsideBiome(root.Position, "Dusk")
+    if not inRootvault and not inDusk then
+        return tip(player, "Светошляп зажигает фонарь в Сумерках и Хранилище корней.")
+    end
+    local now = workspace:GetServerTimeNow()
+    local readyAt = glowcapLanternReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Светошляпу нужно немного времени, чтобы снова наполнить шляпку светом.")
+    end
+    local rarity = player:GetAttribute("Companion_Glowcap_MutationRarity")
+    local radius = glowcapLanternRadius[rarity] or 22
+    local untilTime = now + GLOWCAP_LANTERN_DURATION
+    glowcapLanternReadyAt[player] = now + GLOWCAP_LANTERN_COOLDOWN
+    player:SetAttribute("GlowcapLanternUntil", untilTime)
+    player:SetAttribute("GlowcapLanternCooldownUntil", now + GLOWCAP_LANTERN_COOLDOWN)
+
+    local light = Instance.new("PointLight")
+    light.Name = "GlowcapCompanionLantern"
+    light.Color = Color3.fromRGB(178, 255, 190)
+    light.Brightness = 2.2
+    light.Range = radius
+    light.Shadows = true
+    light.Parent = root
+
+    local revealed = {}
+    local function revealNearbyRootvaultHazards()
+        local rootvault = workspace:FindFirstChild("Rootvault")
+        if not rootvault then return end
+        for _, trap in rootvault:GetChildren() do
+            if trap:IsA("BasePart") and trap:GetAttribute("TrapDamage") ~= nil
+                and (trap.Position - root.Position).Magnitude <= radius then
+                if not revealed[trap] then
+                    local highlight = Instance.new("Highlight")
+                    highlight.Name = "GlowcapHazardReveal"
+                    highlight.Adornee = trap
+                    highlight.FillColor = Color3.fromRGB(255, 190, 92)
+                    highlight.OutlineColor = Color3.fromRGB(255, 236, 170)
+                    highlight.FillTransparency = 0.78
+                    highlight.OutlineTransparency = 0.08
+                    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    highlight.Parent = trap
+                    revealed[trap] = highlight
+                end
+            end
+        end
+    end
+
+    tip(player, "Светошляп зажёг фонарь на 12 секунд. Радиус света и поиска опасностей: " .. tostring(radius) .. " studs.")
+    task.spawn(function()
+        while player.Parent and player.Character == character and root.Parent
+            and humanoid.Health > 0 and workspace:GetServerTimeNow() < untilTime do
+            if player:GetAttribute("Glowcap") ~= true or player:GetAttribute("Companion") ~= "Glowcap" then break end
+            if rootvaultInside[player] then
+                revealNearbyRootvaultHazards()
+            end
+            task.wait(0.25)
+        end
+        if light.Parent then light:Destroy() end
+        for trap, highlight in revealed do
+            if highlight and highlight.Parent then highlight:Destroy() end
+        end
+        if player.Parent then player:SetAttribute("GlowcapLanternUntil", 0) end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    glowcapLanternReadyAt[player] = nil
+end)
+
 local function rollCompanionGift(biomeName, companionLevel, bondStage)
     local rewards = companionGiftRewardTables[biomeName]
     if not rewards then return nil end
@@ -3311,15 +3561,19 @@ local function searchCompanionGift(player, companionId)
     if not reward or not table.find(inventoryKeys, reward.itemId) then return end
     local lineageId = session.companionLineages[companionId]
     local lineage = lineageId and companionLineageRecipes[lineageId]
-    if lineage and lineage.biome == biomeName then amount += 1 end
+    local hasLineageBonus = lineage ~= nil and lineage.biome == biomeName
+    local mutationId = session.companionMutations[companionId]
+    local mutationDefinition = mutationId and companionMutationLookup[companionId]
+        and companionMutationLookup[companionId][mutationId]
+    local mutationBonusChance = getMutationGiftBonusChance(mutationDefinition, biomeName)
+    local hasMutationBonus = not hasLineageBonus and mutationBonusChance > 0
+        and math.random(1, 100) <= mutationBonusChance
+    if hasLineageBonus or hasMutationBonus then amount += 1 end
 
     local previousAmount = math.max(0, math.floor(tonumber(session.inventory[reward.itemId]) or 0))
     local previousReadyAt = readyAt
     local previousDiscovery = session.companionGiftDiscoveries[reward.itemId]
     local isFirstDiscovery = previousDiscovery == nil
-    local mutationId = session.companionMutations[companionId]
-    local mutationDefinition = mutationId and companionMutationLookup[companionId]
-        and companionMutationLookup[companionId][mutationId]
     local previousKeepsake = session.companionMutationKeepsakes[companionId]
     local discoveredKeepsake = mutationDefinition ~= nil
         and mutationDefinition.biome == biomeName
@@ -3366,8 +3620,10 @@ local function searchCompanionGift(player, companionId)
     }
     tip(player, (pets[companionId] or "Питомец") .. " нашёл в биоме «" .. biomeName .. "»: "
         .. (rewardNames[reward.itemId] or reward.itemId) .. " ×" .. tostring(amount)
-        .. (isFirstDiscovery and " • Новая запись в дневнике!"
-            or discoveredKeepsake and " • Новая реликвия мутации в альбоме!" or "!"))
+        .. (discoveredKeepsake and " • Новая реликвия мутации в альбоме!"
+            or isFirstDiscovery and " • Новая запись в дневнике!"
+            or hasMutationBonus and " • Мутация помогла найти дополнительный предмет!"
+            or hasLineageBonus and " • Наследственный признак добавил предмет!" or "!"))
     awardCompanionXp(player, companionId, 12)
 end
 
@@ -3403,6 +3659,357 @@ local function startFoxSearch(player)
         warn("Fox scout search state save will be retried:", player.UserId, cacheId)
     end
 end
+
+local prismSenseReadyAt = {}
+local PRISM_SENSE_BASE_DURATION = 18
+local PRISM_SENSE_COOLDOWN = 55
+local prismSenseMutationDurationBonus = {
+    ["Необычный"] = 0,
+    ["Редкий"] = 2,
+    ["Эпический"] = 4,
+    ["Легендарный"] = 6,
+}
+
+local function setPrismSenseWorldReveal(revealed)
+    local glade = workspace:FindFirstChild("CombatTrainingGlade")
+    local grotto = glade and glade:FindFirstChild("CrystalGrotto")
+    local nodes = grotto and grotto:FindFirstChild("ResourceNodes")
+    if not nodes then return end
+    for _, model in nodes:GetChildren() do
+        if model:IsA("Model") and model:GetAttribute("PrismSenseHidden") == true then
+            for _, descendant in model:GetDescendants() do
+                if descendant:IsA("BasePart") then
+                    local original = descendant:GetAttribute("PrismSenseOriginalTransparency")
+                    if revealed then
+                        if typeof(original) == "number" then descendant.Transparency = original end
+                    else
+                        descendant.Transparency = 1
+                    end
+                elseif descendant:IsA("ProximityPrompt") then
+                    descendant.Enabled = revealed
+                end
+            end
+        end
+    end
+end
+
+local function activatePrismSense(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Призменное чутьё временно недоступно: профиль ещё не сохраняется.")
+    end
+    if player:GetAttribute("CrystalWisp") ~= true or player:GetAttribute("Companion") ~= "CrystalWisp" then
+        return tip(player, "Позови кристального светляка, чтобы он настроился на жилы.")
+    end
+    if player:GetAttribute("InCrystalGrotto") ~= true and player:GetAttribute("InCrystalEcho") ~= true then
+        return tip(player, "Призменное чутьё работает внутри Кристальной пещеры.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = prismSenseReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Светляку нужно ещё немного времени. Призменное чутьё скоро восстановится.")
+    end
+
+    local rarity = player:GetAttribute("Companion_CrystalWisp_MutationRarity")
+    local duration = PRISM_SENSE_BASE_DURATION + (prismSenseMutationDurationBonus[rarity] or 0)
+    local untilTime = now + duration
+    prismSenseReadyAt[player] = now + PRISM_SENSE_COOLDOWN
+    player:SetAttribute("PrismSenseUntil", untilTime)
+    player:SetAttribute("PrismSenseCooldownUntil", now + PRISM_SENSE_COOLDOWN)
+    setPrismSenseWorldReveal(true)
+    tip(player, "Призменное чутьё активно на " .. tostring(duration) .. " сек. Скрытые жилы теперь видны!")
+    task.delay(duration + 0.15, function()
+        local anyActive = false
+        local currentTime = workspace:GetServerTimeNow()
+        for _, other in Players:GetPlayers() do
+            if (tonumber(other:GetAttribute("PrismSenseUntil")) or 0) > currentTime then
+                anyActive = true
+                break
+            end
+        end
+        if not anyActive then setPrismSenseWorldReveal(false) end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    prismSenseReadyAt[player] = nil
+end)
+
+local brambleGuardUntil = {}
+local brambleGuardReadyAt = {}
+local BRAMBLE_GUARD_DURATION = 12
+local BRAMBLE_GUARD_COOLDOWN = 60
+local brambleGuardReduction = {
+    ["Необычный"] = 0.15,
+    ["Редкий"] = 0.20,
+    ["Эпический"] = 0.25,
+    ["Легендарный"] = 0.30,
+}
+
+local function getBrambleGuardReduction(player)
+    local rarity = player:GetAttribute("Companion_BrambleBun_MutationRarity")
+    return brambleGuardReduction[rarity] or 0.15
+end
+
+local function applyCompanionHazardDamage(player, humanoid, baseDamage)
+    local damage = math.max(0, tonumber(baseDamage) or 0)
+    local now = workspace:GetServerTimeNow()
+    local guardUntil = brambleGuardUntil[player] or 0
+    if now < guardUntil and damage > 0 then
+        local reduction = getBrambleGuardReduction(player)
+        local prevented = math.floor(damage * reduction + 0.5)
+        damage = math.max(1, damage - prevented)
+        tip(player, "Колючий оберег смягчил удар на " .. tostring(prevented) .. " ед.")
+    end
+    humanoid:TakeDamage(damage)
+end
+
+local function activateBrambleGuard(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if player:GetAttribute("BrambleBun") ~= true or player:GetAttribute("Companion") ~= "BrambleBun" then
+        return tip(player, "Сначала позови Колючку.")
+    end
+    if player:GetAttribute("InRootvault") ~= true
+        and player:GetAttribute("InCrystalGrotto") ~= true
+        and player:GetAttribute("InCrystalEcho") ~= true then
+        return tip(player, "Колючий оберег пригодится в опасных подземельях.")
+    end
+
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or humanoid.Health <= 0 or not root then return end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = brambleGuardReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Колючке нужно ещё немного времени, чтобы восстановить оберег.")
+    end
+
+    local duration = BRAMBLE_GUARD_DURATION
+    brambleGuardUntil[player] = now + duration
+    brambleGuardReadyAt[player] = now + BRAMBLE_GUARD_COOLDOWN
+    player:SetAttribute("BrambleGuardUntil", brambleGuardUntil[player])
+    player:SetAttribute("BrambleGuardCooldownUntil", brambleGuardReadyAt[player])
+    tip(player, "Колючка укрыла тебя шипастым щитом на " .. tostring(duration) .. " сек. Защита от опасностей: " .. tostring(math.floor(getBrambleGuardReduction(player) * 100)) .. "%.")
+    task.delay(duration + 0.2, function()
+        if brambleGuardUntil[player] and brambleGuardUntil[player] <= workspace:GetServerTimeNow() then
+            player:SetAttribute("BrambleGuardUntil", 0)
+        end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    brambleGuardUntil[player] = nil
+    brambleGuardReadyAt[player] = nil
+end)
+local harvestSpriteReadyAt = {}
+local HARVEST_SPRITE_COOLDOWN = 180
+local harvestSpriteMutationReduction = {
+    ["Необычный"] = 0.08,
+    ["Редкий"] = 0.10,
+    ["Эпический"] = 0.12,
+    ["Легендарный"] = 0.14,
+}
+local HARVEST_SPRITE_MAX_REDUCTION = 90
+
+local dewdropRainReadyAt = {}
+local DEWDROP_RAIN_COOLDOWN = 90
+local dewdropRainSeconds = {
+    ["Необычный"] = 30,
+    ["Редкий"] = 45,
+    ["Эпический"] = 60,
+    ["Легендарный"] = 75,
+}
+
+local function activateDewdropRain(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Живительный дождь временно недоступен: профиль ещё не сохраняется.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции.")
+    end
+    if player:GetAttribute("Dewdrop") ~= true or player:GetAttribute("Companion") ~= "Dewdrop" then
+        return tip(player, "Сначала позови Росинку.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local farm = session.city and session.city.farm
+    local plots = farm and farm.plots
+    if type(plots) ~= "table" then return end
+    local cityModel = session.cityModel
+    local nearestPlotId, nearestDistance, nearestState
+    for _, plotId in farmPlotIds do
+        local state = plots[plotId]
+        local plotModel = cityModel and cityModel:FindFirstChild(plotId)
+        local anchor = plotModel and plotModel:FindFirstChild("PromptAnchor")
+        if state and isFarmPlotUnlocked(farm, plotId)
+            and not session.farmActionBusy[plotId]
+            and type(state.cropId) == "string" and state.cropId ~= ""
+            and cropDefinitions[state.cropId] and tonumber(state.readyAt)
+            and state.readyAt > os.time()
+            and anchor and anchor:IsA("BasePart") then
+            local distance = (root.Position - anchor.Position).Magnitude
+            if distance <= 24 and (not nearestDistance or distance < nearestDistance) then
+                nearestPlotId, nearestDistance, nearestState = plotId, distance, state
+            end
+        end
+    end
+    if not nearestPlotId then
+        return tip(player, "Подойди к своей ферме поближе к растущей культуре. Росинка поливает только одну грядку за раз.")
+    end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = dewdropRainReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Росинке нужно время, чтобы снова собрать волшебную воду.")
+    end
+
+    local mutationRarity = player:GetAttribute("Companion_Dewdrop_MutationRarity")
+    local seconds = dewdropRainSeconds[mutationRarity] or 30
+    local previousReadyAt = nearestState.readyAt
+    local previousBusy = session.farmActionBusy[nearestPlotId]
+    local reduction = math.min(seconds, math.max(0, math.floor(previousReadyAt - os.time())))
+    if reduction <= 0 then
+        return tip(player, "Эта культура уже почти созрела. Росинка найдёт другую грядку.")
+    end
+
+    session.economyBusy = true
+    session.farmActionBusy[nearestPlotId] = true
+    nearestState.readyAt = math.max(os.time(), previousReadyAt - reduction)
+    syncFarm(player)
+    refreshFarmCity(player, cityModel)
+
+    if not save(player) then
+        nearestState.readyAt = previousReadyAt
+        session.farmActionBusy[nearestPlotId] = previousBusy
+        syncFarm(player)
+        refreshFarmCity(player, cityModel)
+        session.economyBusy = false
+        return tip(player, "Живительный дождь не сохранился. Время роста восстановлено — попробуй ещё раз.")
+    end
+
+    session.farmActionBusy[nearestPlotId] = previousBusy
+    session.economyBusy = false
+    dewdropRainReadyAt[player] = now + DEWDROP_RAIN_COOLDOWN
+    player:SetAttribute("DewdropRainCooldownUntil", dewdropRainReadyAt[player])
+    tip(player, "Росинка полила " .. cropDefinitions[nearestState.cropId].displayName .. "! Рост ускорен на " .. tostring(reduction) .. " сек.")
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    dewdropRainReadyAt[player] = nil
+end)
+
+local function activateHarvestSprite(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Благословение урожая временно недоступно: профиль ещё не сохраняется.")
+    end
+    if session.economyBusy then
+        return tip(player, "Подожди завершения текущей операции.")
+    end
+    if player:GetAttribute("HarvestSprite") ~= true or player:GetAttribute("Companion") ~= "HarvestSprite" then
+        return tip(player, "Сначала позови Тыквика.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local cityModel = session.cityModel
+    local nearFarm = false
+    for _, plotId in farmPlotIds do
+        local plotModel = cityModel and cityModel:FindFirstChild(plotId)
+        local anchor = plotModel and plotModel:FindFirstChild("PromptAnchor")
+        if anchor and anchor:IsA("BasePart") and (root.Position - anchor.Position).Magnitude <= 24 then
+            nearFarm = true
+            break
+        end
+    end
+    if not nearFarm then
+        return tip(player, "Благословение Тыквика действует рядом с грядками твоей фермы.")
+    end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = harvestSpriteReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Тыквику нужно немного отдохнуть перед новым благословением.")
+    end
+
+    local farm = session.city and session.city.farm
+    if not farm or type(farm.plots) ~= "table" then return end
+    local ratio = harvestSpriteMutationReduction[player:GetAttribute("Companion_HarvestSprite_MutationRarity")] or 0.08
+    local snapshots = {}
+    local totalSavedSeconds = 0
+
+    for _, plotId in farmPlotIds do
+        if session.farmActionBusy[plotId] then
+            return tip(player, "Подожди, пока завершится действие на грядке.")
+        end
+    end
+
+    for _, plotId in farmPlotIds do
+        local state = farm.plots[plotId]
+        if state and isFarmPlotUnlocked(farm, plotId)
+            and type(state.cropId) == "string" and state.cropId ~= ""
+            and cropDefinitions[state.cropId] and tonumber(state.readyAt) then
+            local remaining = math.floor(state.readyAt - os.time())
+            if remaining > 0 then
+                local reduction = math.min(HARVEST_SPRITE_MAX_REDUCTION, math.max(1, math.floor(remaining * ratio)))
+                snapshots[plotId] = state.readyAt
+                state.readyAt = math.max(os.time(), state.readyAt - reduction)
+                totalSavedSeconds += reduction
+            end
+        end
+    end
+
+    if next(snapshots) == nil then
+        return tip(player, "Пока нет растущих культур. Тыквик поможет, когда на грядках появится урожай.")
+    end
+
+    session.economyBusy = true
+    for plotId in snapshots do session.farmActionBusy[plotId] = true end
+    syncFarm(player)
+    refreshFarmCity(player, session.cityModel)
+
+    if not save(player) then
+        for plotId, previousReadyAt in snapshots do
+            local state = farm.plots[plotId]
+            if state then state.readyAt = previousReadyAt end
+        end
+        syncFarm(player)
+        refreshFarmCity(player, session.cityModel)
+        for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+        session.economyBusy = false
+        return tip(player, "Благословение не сохранилось. Время роста восстановлено — попробуй ещё раз.")
+    end
+
+    for plotId in snapshots do session.farmActionBusy[plotId] = nil end
+    session.economyBusy = false
+    harvestSpriteReadyAt[player] = now + HARVEST_SPRITE_COOLDOWN
+    player:SetAttribute("HarvestSpriteCooldownUntil", harvestSpriteReadyAt[player])
+    tip(player, "Тыквик пробудил грядки! Рост ускорен суммарно на " .. tostring(totalSavedSeconds) .. " сек.")
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    harvestSpriteReadyAt[player] = nil
+end)
 
 event.OnServerEvent:Connect(function(player, action, payload)
     if typeof(action) ~= "string" or not player:GetAttribute("Ready") then return end
@@ -3446,6 +4053,36 @@ local function claimCrystalRelicSetReward(player)
     session.economyBusy = false
     tip(player, "Коллекция собрана! Ты получил 150 монет за три древние реликвии.")
 end
+
+    if action == "ActivatePrismSense" then
+        activatePrismSense(player)
+        return
+    end
+
+    if action == "ActivateHarvestBlessing" then
+        activateHarvestSprite(player)
+        return
+    end
+
+    if action == "ActivateBrambleGuard" then
+        activateBrambleGuard(player)
+        return
+    end
+
+    if action == "ActivateMossTurtleShelter" then
+        activateMossTurtleShelter(player)
+        return
+    end
+
+    if action == "ActivateGlowcapLantern" then
+        activateGlowcapLantern(player)
+        return
+    end
+
+    if action == "ActivateDewdropRain" then
+        activateDewdropRain(player)
+        return
+    end
 
     if action == "ClaimDailyQuests" then
         claimDailyQuestReward(player)
@@ -6420,7 +7057,7 @@ local function runCrystalFallEvent()
         local root = character and character:FindFirstChild("HumanoidRootPart")
         if humanoid and humanoid.Health > 0 and root
             and (root.Position - impactPosition).Magnitude <= 8 then
-            humanoid:TakeDamage(18)
+            applyCompanionHazardDamage(player, humanoid, 18)
             tip(player, "Кристальный обвал задел тебя! Уходи от красной отметки заранее.")
         end
     end
@@ -6452,7 +7089,7 @@ for _, trap in rootvault and rootvault:GetChildren() or {} do
             local now = os.clock()
             if rootvaultTrapCooldown[player] and now - rootvaultTrapCooldown[player] < 1.25 then return end
             rootvaultTrapCooldown[player] = now
-            humanoid:TakeDamage(math.clamp(tonumber(trap:GetAttribute("TrapDamage")) or 10, 1, 20))
+            applyCompanionHazardDamage(player, humanoid, math.clamp(tonumber(trap:GetAttribute("TrapDamage")) or 10, 1, 20))
             tip(player, "Ловушка! Следи за светящимися плитами.")
         end)
     end

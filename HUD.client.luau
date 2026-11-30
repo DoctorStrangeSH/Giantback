@@ -1666,6 +1666,7 @@ local function renderPets()
             local bondRank = player:GetAttribute("Companion_" .. selectedPet.id .. "_BondRank") or "Знакомство"
             local mutationName = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationName")
             local mutationRarity = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationRarity")
+            local mutationBiome = player:GetAttribute("Companion_" .. selectedPet.id .. "_MutationBiome")
             local evolutionName = player:GetAttribute("Companion_" .. selectedPet.id .. "_EvolutionName")
             local evolutionRarity = player:GetAttribute("Companion_" .. selectedPet.id .. "_EvolutionRarity")
             local lineageName = player:GetAttribute("Companion_" .. selectedPet.id .. "_LineageName")
@@ -1758,12 +1759,164 @@ local function renderPets()
                 and (mutationName .. " · " .. tostring(mutationRarity or "Необычный"))
                 or "Особая форма пока не открыта"
             addInfo("ОСОБАЯ ФОРМА", mutationText, 54)
+            local mutationBonusChance = ({
+                ["Необычный"] = 5,
+                ["Редкий"] = 10,
+                ["Эпический"] = 20,
+                ["Легендарный"] = 30,
+            })[tostring(mutationRarity or "")]
+            local mutationTalentText = owned and mutationBonusChance and mutationBiome
+                and ("Родной биом: " .. tostring(mutationBiome)
+                    .. " · шанс +1 предмету: " .. tostring(mutationBonusChance) .. "%")
+                or owned and "Особая форма ещё не открыта — бонус исследования появится после мутации."
+                or "Найди питомца, чтобы открыть его мутацию и природный талант."
+            addInfo("ТАЛАНТ МУТАЦИИ", mutationTalentText, 58)
             local talentText = selectedPet.id == "Fox" and (level >= 5 and "Острый нюх: поиск каждые 60 сек." or level >= 3 and "Чуткий нюх: поиск каждые 90 сек." or "Следопыт: ищет тайники в роще.")
                 or selectedPet.id == "Moth" and (level >= 5 and "Лунная аура: радиус лечения +4." or level >= 3 and "Лунная аура: радиус лечения +2." or "Лунная аура развивается вместе с дружбой.")
-                or selectedPet.id == "HarvestSprite" and "Осенний огонёк: уникальный сезонный спутник."
-                or (selectedPet.id == "BrambleBun" or selectedPet.id == "MossTurtle" or selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
+                or selectedPet.id == "HarvestSprite" and "Благословение урожая: ускоряет рост культур на твоей ферме."
+                or selectedPet.id == "BrambleBun" and "Колючий оберег: снижает урон от опасностей в подземельях."
+                or selectedPet.id == "MossTurtle" and "Тихая гавань: постепенно восстанавливает здоровье в Роще."
+                or selectedPet.id == "Glowcap" and "Фонарь Светошляпа: освещает Сумерки и раскрывает близкие ловушки Хранилища корней."
+                or selectedPet.id == "Dewdrop" and "Живительный дождь: ускоряет созревание ближайшей растущей культуры."
+                or selectedPet.id == "Starling" and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
+
+            if selectedPet.id == "Dewdrop" and owned then
+                local rainCard = card(body, "DewdropRainCard", 88)
+                rainCard.BackgroundColor3 = Color3.fromRGB(218, 241, 247)
+                label(rainCard, "DewdropRainTitle", "ЖИВИТЕЛЬНЫЙ ДОЖДЬ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local rainHint = label(rainCard, "DewdropRainHint",
+                    "Поливает ближайшую растущую культуру на твоей ферме и ускоряет её на 30–75 секунд в зависимости от мутации. Перезарядка — 90 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                rainHint.TextWrapped = true
+                rainHint.TextYAlignment = Enum.TextYAlignment.Top
+                local rainButton = button(rainCard, "ActivateDewdropRain",
+                    player:GetAttribute("Companion") == "Dewdrop" and "ПОЛИТЬ ГРЯДКУ" or "СНАЧАЛА ПОЗОВИ РОСИНКУ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.water)
+                rainButton.TextSize = 10
+                rainButton.Active = player:GetAttribute("Companion") == "Dewdrop"
+                rainButton.AutoButtonColor = rainButton.Active
+                rainButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "Dewdrop" then
+                        event:FireServer("ActivateDewdropRain")
+                    end
+                end)
+            end
+
+            if selectedPet.id == "Glowcap" and owned then
+                local lanternCard = card(body, "GlowcapLanternCard", 88)
+                lanternCard.BackgroundColor3 = Color3.fromRGB(221, 241, 220)
+                label(lanternCard, "GlowcapLanternTitle", "ФОНАРЬ СВЕТОШЛЯПА",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local lanternHint = label(lanternCard, "GlowcapLanternHint",
+                    "На 12 секунд освещает Сумерки. В Хранилище корней подсвечивает близкие ловушки. Радиус зависит от мутации. Перезарядка — 60 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                lanternHint.TextWrapped = true
+                lanternHint.TextYAlignment = Enum.TextYAlignment.Top
+                local lanternButton = button(lanternCard, "ActivateGlowcapLantern",
+                    player:GetAttribute("Companion") == "Glowcap" and "ЗАЖЕЧЬ ФОНАРЬ" or "СНАЧАЛА ПОЗОВИ СВЕТОШЛЯПА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                lanternButton.TextSize = 10
+                lanternButton.Active = player:GetAttribute("Companion") == "Glowcap"
+                lanternButton.AutoButtonColor = lanternButton.Active
+                lanternButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "Glowcap" then
+                        event:FireServer("ActivateGlowcapLantern")
+                    end
+                end)
+            end
+
+            if selectedPet.id == "MossTurtle" and owned then
+                local shelterCard = card(body, "MossTurtleShelterCard", 88)
+                shelterCard.BackgroundColor3 = Color3.fromRGB(221, 235, 213)
+                label(shelterCard, "MossTurtleShelterTitle", "ТИХАЯ ГАВАНЬ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local shelterHint = label(shelterCard, "MossTurtleShelterHint",
+                    "В Роще постепенно восстанавливает 8–12 здоровья за 4 секунды. Перезарядка — 60 секунд. Прерывается при получении урона.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                shelterHint.TextWrapped = true
+                shelterHint.TextYAlignment = Enum.TextYAlignment.Top
+                local shelterButton = button(shelterCard, "ActivateMossTurtleShelter",
+                    player:GetAttribute("Companion") == "MossTurtle" and "ОТКРЫТЬ ТИХУЮ ГАВАНЬ" or "СНАЧАЛА ПОЗОВИ МОХОПАНЦИРЯ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                shelterButton.TextSize = 10
+                shelterButton.Active = player:GetAttribute("Companion") == "MossTurtle"
+                shelterButton.AutoButtonColor = shelterButton.Active
+                shelterButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "MossTurtle" then
+                        event:FireServer("ActivateMossTurtleShelter")
+                    end
+                end)
+            end
+
+            if selectedPet.id == "BrambleBun" and owned then
+                local guardCard = card(body, "BrambleBunGuardCard", 88)
+                guardCard.BackgroundColor3 = Color3.fromRGB(232, 241, 220)
+                label(guardCard, "BrambleGuardTitle", "КОЛЮЧИЙ ОБЕРЕГ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local guardHint = label(guardCard, "BrambleGuardHint",
+                    "На 12 секунд уменьшает урон от ловушек и опасностей подземелий. Перезарядка — 60 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                guardHint.TextWrapped = true
+                guardHint.TextYAlignment = Enum.TextYAlignment.Top
+                local guardButton = button(guardCard, "ActivateBrambleGuard",
+                    player:GetAttribute("Companion") == "BrambleBun" and "АКТИВИРОВАТЬ ОБЕРЕГ" or "СНАЧАЛА ПОЗОВИ КОЛЮЧКУ",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                guardButton.TextSize = 10
+                guardButton.Active = player:GetAttribute("Companion") == "BrambleBun"
+                guardButton.AutoButtonColor = guardButton.Active
+                guardButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "BrambleBun" then
+                        event:FireServer("ActivateBrambleGuard")
+                    end
+                end)
+            end
+            if selectedPet.id == "HarvestSprite" and owned then
+                local harvestCard = card(body, "HarvestSpriteBlessingCard", 88)
+                harvestCard.BackgroundColor3 = Color3.fromRGB(250, 235, 205)
+                label(harvestCard, "HarvestBlessingTitle", "БЛАГОСЛОВЕНИЕ УРОЖАЯ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local harvestHint = label(harvestCard, "HarvestBlessingHint",
+                    "Ускоряет рост всех созревающих культур на твоей ферме.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                harvestHint.TextWrapped = true
+                harvestHint.TextYAlignment = Enum.TextYAlignment.Top
+                local harvestButton = button(harvestCard, "ActivateHarvestBlessing",
+                    player:GetAttribute("Companion") == "HarvestSprite" and "ПРИЗВАТЬ БЛАГОСЛОВЕНИЕ" or "СНАЧАЛА ПОЗОВИ ТЫКВИКА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.gold)
+                harvestButton.TextSize = 10
+                harvestButton.Active = player:GetAttribute("Companion") == "HarvestSprite"
+                harvestButton.AutoButtonColor = harvestButton.Active
+                harvestButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "HarvestSprite" then
+                        event:FireServer("ActivateHarvestBlessing")
+                    end
+                end)
+            end
+
+            if selectedPet.id == "CrystalWisp" and owned then
+                local prismCard = card(body, "CrystalWispPrismSenseCard", 88)
+                label(prismCard, "PrismSenseTitle", "ПРИЗМЕННОЕ ЧУТЬЁ",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local prismHint = label(prismCard, "PrismSenseHint",
+                    "Раскрывает скрытые кристальные жилы в Кристальной пещере.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                prismHint.TextWrapped = true
+                prismHint.TextYAlignment = Enum.TextYAlignment.Top
+                local prismButton = button(prismCard, "ActivatePrismSense",
+                    player:GetAttribute("Companion") == "CrystalWisp" and "ПРИЗВАТЬ ЧУТЬЁ" or "СНАЧАЛА ПОЗОВИ СВЕТЛЯКА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.water)
+                prismButton.TextSize = 10
+                prismButton.Active = player:GetAttribute("Companion") == "CrystalWisp"
+                prismButton.AutoButtonColor = prismButton.Active
+                prismButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "CrystalWisp" then
+                        event:FireServer("ActivatePrismSense")
+                    end
+                end)
+            end
 
             addInfo("НАСЛЕДСТВЕННЫЙ ПРИЗНАК",
                 owned and type(lineageName) == "string" and lineageName ~= ""

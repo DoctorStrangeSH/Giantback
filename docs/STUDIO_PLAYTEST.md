@@ -1013,3 +1013,123 @@ Reproduction steps / notes:
 - [ ] On a test profile, simulate a failed DataStore save; confirm reward, cooldown and keepsake all roll back together.
 - [ ] Open the mutation codex and verify 0/9–9/9 keepsake progress and per-pet status.
 - [ ] Inspect the codex at 320×568, 375×667, 414×896, 568×320 and 1920×1080; confirm no clipped text or overlapping controls.
+
+
+## Companion discovery 4.1.2 — mutation habitat talent acceptance (30.11.2026)
+
+- [ ] Use a test pet with an Uncommon mutation in its native biome; perform enough searches to observe the small 5% extra-item chance without assuming it triggers on every attempt.
+- [ ] Repeat with Rare, Epic and Legendary forms; confirm the chance tiers are 10%, 20% and 30%.
+- [ ] Search outside the mutation's native biome; confirm the mutation bonus chance is zero.
+- [ ] Give the pet a compatible inherited lineage and search in that lineage's biome; confirm the reward is at most +1 item total, never +2.
+- [ ] Simulate a failed save; confirm the base reward, any extra item and cooldown all roll back together.
+- [ ] Open each companion profile and confirm the displayed habitat and chance match the server mutation attributes.
+- [ ] Check 320×568, 375×667, 414×896, 568×320 and 1920×1080 for clipping and overlap.
+
+
+## Companion abilities 4.1.3.1 — Fox scout acceptance (30.11.2026)
+
+- [ ] Equip Fox and start each of FoxCache01, FoxCache02 and FoxCache03; confirm the correct reward is granted exactly once.
+- [ ] On a profile without the first-seed flag, collect a cache; confirm the existing MoonSeed first-discovery behavior is preserved.
+- [ ] Attempt collection while another economy action is active; confirm no cache or inventory state changes.
+- [ ] Test with profile saving unavailable; confirm the player receives no reward and the cache remains active.
+- [ ] Simulate a save failure after the transaction starts; confirm item amount, Seed flag, active cache, search count and cooldown all restore.
+- [ ] Rejoin after a successful collection; confirm the cache rotation and cooldown persist.
+- [ ] Confirm Scout quest progress and Fox XP are granted only after successful persistence.
+
+
+## Companion abilities 4.1.3.2 — Moon Moth Lunar Mend acceptance (30.11.2026)
+
+- [ ] Equip Moon Moth in Dusk with health below MaxHealth; confirm a single restorative pulse heals 6 health.
+- [ ] Repeat with Uncommon, Rare, Epic and Legendary mutations; confirm +1/+2/+3/+4 bonus and maximum 10 per pulse.
+- [ ] Start below MaxHealth by only 2 health; confirm health stops exactly at MaxHealth and never over-heals.
+- [ ] At full health, remain in Dusk; confirm no cooldown is consumed and the next valid damage allows healing.
+- [ ] After a successful heal, take damage again within 45 seconds; confirm no second pulse occurs.
+- [ ] After cooldown expires, take damage while still in Dusk; confirm healing becomes available again.
+- [ ] Equip another companion or unequip Moth; confirm the ability does not activate.
+- [ ] Move outside Dusk; confirm the ability does not activate.
+- [ ] Confirm the client-only lunar burst plays once per successful server heal and does not award inventory items or coins.
+- [ ] Test two players independently; confirm their cooldowns do not affect one another.
+
+
+## Companion abilities 4.1.3.3 — Crystal Wisp Prism Sense acceptance (30.11.2026)
+
+- [ ] Enter Crystal Grotto with Crystal Wisp owned and equipped; open its profile and activate Prism Sense.
+- [ ] Confirm both hidden prism veins appear and their existing ProximityPrompts become usable during the reveal.
+- [ ] Confirm the server still rejects collection without Prism Sense, with the wrong companion, outside the cave, out of range, or without the Pickaxe equipped.
+- [ ] Confirm the two existing veins remain renewable and award only their configured CrystalShard amounts.
+- [ ] Repeat with Uncommon, Rare, Epic and Legendary mutations; confirm reveal durations of 18, 20, 22 and 24 seconds.
+- [ ] Attempt to reactivate before 55 seconds; confirm cooldown blocks it.
+- [ ] Test two players activating at different times; confirm the reveal remains active until the last active window expires.
+- [ ] Confirm hidden veins return to Transparency = 1 and prompts disable after all active windows expire.
+- [ ] Rejoin and confirm no temporary Prism Sense state persists as a permanent unlock.
+- [ ] Inspect the profile ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+
+## Companion abilities 4.1.3.4 — Harvest Sprite Harvest Blessing acceptance (30.11.2026)
+
+- [ ] Own Harvest Sprite, equip it, and stand beside the player's own farm.
+- [ ] Plant at least two different crops; activate Harvest Blessing and confirm all currently growing unlocked plots receive a shorter readyAt time.
+- [ ] Confirm empty plots and already-ripe crops remain unchanged.
+- [ ] Confirm the ability cannot be activated without Harvest Sprite owned and equipped, while offline, or outside the owner's farm area.
+- [ ] Test Uncommon/Rare/Epic/Legendary mutation values (8/10/12/14% of remaining time, capped at 90 seconds per plot).
+- [ ] Confirm the 180-second cooldown and no cooldown consumption when there are no growing crops.
+- [ ] Test with the Greenhouse built; ensure the existing greenhouse growth reduction remains intact and no timer becomes negative.
+- [ ] Simulate a failed profile save; confirm all affected readyAt timestamps are restored and no cooldown is consumed.
+- [ ] In a two-player session, confirm a visitor cannot speed up another player's crops.
+- [ ] Confirm harvesting still grants the existing crop reward exactly once and Strawberry regrowth still works.
+- [ ] Inspect the profile ability card and farm prompts at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.5 — Bramble Bun Thorn Guard acceptance (30.11.2026)
+
+- [ ] Own Bramble Bun, equip it, enter Rootvault and activate Thorn Guard.
+- [ ] Repeat in Crystal Grotto and Crystal Echo; confirm activation is rejected in the Grove and on the home island.
+- [ ] Trigger a Rootvault trap without the guard and record the baseline damage.
+- [ ] Repeat with guard active; confirm damage reduction of 15/20/25/30% for Uncommon/Rare/Epic/Legendary mutations, rounded to whole HP and never below 1 damage.
+- [ ] Trigger the Crystal Grotto falling-crystal event; confirm the same guard mitigation applies to its 18 damage hit.
+- [ ] Confirm guard expires after 12 seconds and cannot be refreshed before the 60-second cooldown.
+- [ ] Confirm the cooldown is per player in a two-player session.
+- [ ] Confirm unequipping Bramble Bun prevents activation and does not change hazard damage.
+- [ ] Confirm traps retain their existing 1.25-second touch cooldown.
+- [ ] Confirm no damage is reduced when the guard is inactive or the player is outside supported hazard zones.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.6 — Moss Turtle Quiet Haven acceptance (30.11.2026)
+
+- [ ] Own Moss Turtle, equip it, enter Grove and take enough damage to leave room for the full heal.
+- [ ] Activate Quiet Haven; confirm health restores gradually across four one-second ticks, not as one instant burst.
+- [ ] Verify Uncommon/Rare/Epic/Legendary restore 9/10/11/12 health at most, never exceeding MaxHealth.
+- [ ] At full health, activate; confirm no cooldown is consumed.
+- [ ] Take damage during recovery; confirm the channel stops and no additional healing ticks occur.
+- [ ] Leave Grove during recovery; confirm the channel stops.
+- [ ] Unequip Moss Turtle or switch companion during recovery; confirm the channel stops.
+- [ ] Confirm activation is rejected outside Grove, including Dusk, Crystal Grotto and Rootvault.
+- [ ] Confirm the 60-second cooldown and independent cooldowns in a two-player session.
+- [ ] Confirm the Moth's Dusk healing and Bramble Bun's hazard reduction remain unchanged.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.7 — Glowcap Lantern acceptance (30.11.2026)
+
+- [ ] Own Glowcap, equip it, enter Dusk and activate the lantern; confirm a visible green light follows the character for 12 seconds.
+- [ ] Confirm activation is rejected on the home island, in Grove, Crystal Grotto and outside Rootvault.
+- [ ] In Rootvault, confirm only nearby BaseParts with TrapDamage are highlighted; parts beyond the mutation radius remain unchanged.
+- [ ] Verify Uncommon/Rare/Epic/Legendary radius values of 22/26/30/34 studs.
+- [ ] Confirm no crystal resource node or PrismSenseHidden state is changed by Glowcap.
+- [ ] Confirm the PointLight and all generated Highlights are removed after timeout, death, respawn, unequip or leaving the character.
+- [ ] Confirm the 60-second cooldown and independent cooldowns in a two-player session.
+- [ ] Confirm no client-supplied radius, duration or trap list is accepted.
+- [ ] Confirm Bramble Bun hazard reduction and Crystal Wisp Prism Sense remain unchanged.
+- [ ] Inspect ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.
+
+## Companion abilities 4.1.3.8 — Dewdrop Living Rain acceptance (30.11.2026)
+
+- [ ] Own Dewdrop, equip it, stand within 24 studs of multiple growing plots on the owner's island and activate Living Rain.
+- [ ] Confirm only the nearest eligible growing crop is selected and its readyAt is reduced by 30/45/60/75 seconds for Uncommon/Rare/Epic/Legendary.
+- [ ] Confirm a ready crop, empty plot, locked plot, another player's plot and plots beyond 24 studs are never selected.
+- [ ] Confirm crop identity, plantedAt, seed inventory and harvest reward remain unchanged.
+- [ ] Confirm activation is rejected when Dewdrop is not owned/equipped or profile saving is unavailable.
+- [ ] Confirm 90-second cooldown begins only after a successful save.
+- [ ] Simulate save failure; confirm readyAt and farm visuals roll back and cooldown is not consumed.
+- [ ] Attempt planting/harvesting on the selected plot during the operation; confirm farmActionBusy prevents a race.
+- [ ] Confirm another player's farm and cooldown are unaffected in a two-player session.
+- [ ] Confirm Harvest Sprite Blessing continues to affect all growing crops independently.
+- [ ] Inspect the ability card at 320×568, 375×667, 414×896, 568×320 and 1920×1080.

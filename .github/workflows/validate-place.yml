@@ -8,10 +8,13 @@ on:
       - feature/personal-island-greenhouse
       - fix/mobile-modal-safe-area
       - feature/mutation-keepsake-hunt
+      - feature/mutation-habitat-talents
   pull_request:
     branches:
       - main
       - fix/mobile-modal-safe-area
+      - feature/mutation-keepsake-hunt
+      - feature/mutation-habitat-talents
       - feat/cozy-world-visual-pass
       - feature/personal-island-greenhouse
 

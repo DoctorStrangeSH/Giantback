@@ -1473,3 +1473,134 @@
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify first discovery, repeat search, wrong biome, reconnect persistence and failed-save rollback in Roblox Studio.
 - [ ] Inspect the codex on 320/375/414 px, 568×320 landscape and desktop.
+
+
+## Companion discovery 4.1.2 — mutation habitat talents (30.11.2026)
+
+- [x] Reuse each companion's existing server-rolled mutation; no new random mutation system.
+- [x] Add a habitat-only extra-item chance by mutation rarity: Uncommon 5%, Rare 10%, Epic 20%, Legendary 30%.
+- [x] Keep the bonus to at most +1 item per search; an existing lineage bonus takes precedence and cannot stack.
+- [x] Include the extra item in the existing inventory/cooldown save transaction and rollback path.
+- [x] Explain when the mutation or inherited lineage contributes the extra item.
+- [x] Show the mutation's native habitat and bonus chance in the companion profile.
+- [x] Add regression tests for rarity scaling, habitat gating, non-stacking, atomic persistence and profile copy.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify all four rarity tiers and wrong-biome behavior in Roblox Studio.
+- [ ] Check that lineage + mutation never grants more than +1, including when inventory is near its cap.
+- [ ] Inspect the profile on mobile portrait, landscape and desktop.
+
+
+## Companion abilities 4.1.3.1 — Fox scout reliability (30.11.2026)
+
+- [x] Preserve the existing Fox cache route, three cache anchors, reward table, prompt and cooldown progression.
+- [x] Reject cache collection while the profile is offline or another economy transaction is running.
+- [x] Snapshot reward amount, first-seed flag, active cache, search count and cooldown before applying the reward.
+- [x] Commit cache reward and search state together through the existing profile save.
+- [x] Roll back item, seed attribute, cache availability, search count and cooldown if saving fails.
+- [x] Award Scout quest progress and Fox XP only after a successful save.
+- [x] Add source-contract tests for validation, transaction snapshots, rollback and post-save progression.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify first-seed reward, each of the three caches, repeat cooldown, reconnect persistence and failed-save rollback in Roblox Studio.
+
+
+## Companion abilities 4.1.3.2 — Moon Moth Lunar Mend (30.11.2026)
+
+- [x] Add a server-authoritative restorative pulse for the equipped, owned Moon Moth.
+- [x] Restrict the ability to the Dusk biome using the existing biome-boundary helper.
+- [x] Restore 6 base health, with a small mutation-rarity bonus (+1/+2/+3/+4) capped at 10.
+- [x] Never heal above MaxHealth; do not start cooldown when the player is already at full health.
+- [x] Apply a 45-second per-player cooldown only after health was actually restored.
+- [x] Replicate a short-lived ability pulse attribute for the existing Moth animation burst.
+- [x] Clean up per-player cooldown state on PlayerRemoving.
+- [x] Add source-contract tests for eligibility, biome gating, heal cap, mutation scaling, cooldown and visual replication.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual health restoration, mutation tiers, cooldown and zone boundaries in Roblox Studio.
+- [ ] Confirm the pulse does not trigger when Moth is owned but not equipped, or outside Dusk.
+
+
+## Companion abilities 4.1.3.3 — Crystal Wisp Prism Sense (30.11.2026)
+
+- [x] Reuse the existing PrismSenseHidden resource definitions and CompanionAnimation PrismSenseUntil animation state.
+- [x] Add an explicit server-validated ActivatePrismSense action; require owned + equipped Crystal Wisp and entry into Crystal Grotto / Echo Chamber.
+- [x] Reveal only the existing hidden crystal resource nodes; enable their existing prompts for the reveal window.
+- [x] Hide the nodes again when no player's reveal window remains active.
+- [x] Set an 18-second base duration and 55-second cooldown; mutation rarity extends duration by 0/2/4/6 seconds.
+- [x] Add an activation control to the Crystal Wisp companion profile.
+- [x] Keep harvesting server-authoritative: hidden-node prompts still validate each player's own PrismSenseUntil and existing cave/tool/range requirements.
+- [x] Add regression tests for eligibility, cooldown, mutation duration, reveal/restore, dispatch and existing harvest validation.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify prompt visibility, local multiplayer behavior, resource restoration and cooldown in Roblox Studio.
+- [ ] Check the ability card and companion profile on mobile portrait, landscape and desktop.
+
+
+## Companion abilities 4.1.3.4 — Harvest Sprite Harvest Blessing (30.11.2026)
+
+- [x] Reuse the existing four saved farm plots and crop growth timestamps; no parallel farm or crop reward path.
+- [x] Require an owned and equipped Harvest Sprite, a loaded online profile, and proximity to the player's own farm.
+- [x] Accelerate only unlocked crops that are already growing and not yet ripe.
+- [x] Apply a bounded reduction of up to 90 seconds per plot; mutation rarity scales the reduction to 8/10/12/14% of remaining growth time.
+- [x] Use a 180-second server cooldown and reject activation when no growing crops are available.
+- [x] Serialize the operation against farm/economy actions; save changed timestamps atomically and restore them if saving fails.
+- [x] Add an activation card to the Harvest Sprite profile; the client sends no crop IDs or time values.
+- [x] Add regression tests for eligibility, farm proximity, rarity scaling, crop filtering, cooldown, save rollback and existing harvest reward flow.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify crop timers, greenhouse interaction, all mutation tiers, multiplayer ownership and failed-save rollback in Roblox Studio.
+- [ ] Check the ability card and farm prompts on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.5 — Bramble Bun Thorn Guard (30.11.2026)
+
+- [x] Add an explicit server-authoritative guard action for the owned, equipped Bramble Bun.
+- [x] Restrict activation to Rootvault, Crystal Grotto and Crystal Echo hazard zones.
+- [x] Scale environmental damage reduction by mutation rarity: 15/20/25/30%.
+- [x] Keep the guard active for 12 seconds with a 60-second per-player cooldown.
+- [x] Route existing Crystal Grotto falling-crystal and Rootvault trap damage through one server-side mitigation helper.
+- [x] Keep a minimum of 1 damage so the guard cannot make players immune.
+- [x] Add an activation card to the Bramble Bun profile; no client-supplied damage or duration values are accepted.
+- [x] Add regression tests for eligibility, dungeon gating, rarity scaling, damage integration, cooldown and UI dispatch.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify all mutation tiers, exact health deltas, cooldown, zone boundaries and simultaneous hazards in Roblox Studio.
+- [ ] Confirm all other damage and healing behavior remains unchanged.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.6 — Moss Turtle Quiet Haven (30.11.2026)
+
+- [x] Add an explicit server-authoritative recovery action for the owned, equipped Moss Turtle.
+- [x] Restrict activation to the existing safe Grove biome; do not invent a stamina system.
+- [x] Restore health gradually over four one-second ticks, with 8 base healing and +1/+2/+3/+4 by mutation rarity, capped at 12 and MaxHealth.
+- [x] Interrupt the recovery if the player takes damage, leaves Grove, respawns, dies, or unequips Moss Turtle.
+- [x] Do not consume cooldown when the player is already at full health.
+- [x] Apply a 60-second per-player cooldown after valid activation.
+- [x] Add the ability card to the Moss Turtle companion profile; client sends no healing amounts.
+- [x] Add regression tests for ownership, biome, health cap, rarity scaling, interruption, cooldown and UI dispatch.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual health restoration, damage interruption, movement out of Grove, all mutation tiers and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.7 — Glowcap Lantern (30.11.2026)
+
+- [x] Add a server-authoritative lantern action for the owned, equipped Glowcap.
+- [x] Restrict activation to the existing Dusk biome or Rootvault instance.
+- [x] Attach a temporary green PointLight to the player's HumanoidRootPart for 12 seconds.
+- [x] Scale light and hazard reveal radius by mutation rarity: 22/26/30/34 studs.
+- [x] Reveal only nearby Rootvault parts carrying the existing TrapDamage attribute; do not reveal crystal resource nodes or duplicate Prism Sense.
+- [x] Add a 60-second server-side per-player cooldown.
+- [x] Remove the temporary light and all created hazard highlights when the effect ends or the character/companion becomes invalid.
+- [x] Add a companion profile card and regression tests.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual lighting, shadow quality, trap detection distance, effect cleanup and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card and light effect on mobile portrait, landscape and desktop.
+
+## Companion abilities 4.1.3.8 — Dewdrop Living Rain (30.11.2026)
+
+- [x] Add a server-authoritative rain action for the owned, equipped Dewdrop.
+- [x] Use the existing farm state, unlocked plot rules, PromptAnchor positions and readyAt persistence; no parallel crop system or schema change.
+- [x] Select only the nearest growing crop on the owner's farm within 24 studs.
+- [x] Apply a fixed growth-time reduction by mutation rarity: 30/45/60/75 seconds.
+- [x] Never change crop identity, harvest reward, seeds or already-ready crops.
+- [x] Serialize the operation with economyBusy and the selected farmActionBusy lock.
+- [x] Persist the adjusted readyAt; restore the previous readyAt and visuals if save fails.
+- [x] Apply a 90-second per-player cooldown only after successful save.
+- [x] Add the ability card and source-contract tests.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify crop selection, mutation tiers, exact readyAt changes, save rollback, concurrent planting/harvesting and multiplayer isolation in Roblox Studio.
+- [ ] Inspect the profile ability card on mobile portrait, landscape and desktop.
