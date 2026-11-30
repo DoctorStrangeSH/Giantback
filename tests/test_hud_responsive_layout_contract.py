@@ -69,6 +69,21 @@ class HudResponsiveLayoutContractTests(unittest.TestCase):
         self.assertIn('part("FallbackBadge"', pictogram_factory)
         self.assertIn('part("FallbackMark"', pictogram_factory)
 
+    def test_companion_play_overlay_layout_closure_is_bound_after_local_instances_exist(self):
+        declaration = HUD.index("local updatePlayOverlayLayout")
+        overlay = HUD.index('local playOverlay = Instance.new("Frame")')
+        buttons = HUD.index("local playButtons = {}")
+        implementation = HUD.index("updatePlayOverlayLayout = function()")
+        first_call = HUD.index("updatePlayOverlayLayout()")
+
+        self.assertLess(declaration, overlay)
+        self.assertLess(overlay, buttons)
+        self.assertLess(buttons, implementation)
+        self.assertLess(implementation, first_call)
+        self.assertIn("playOverlay.Size = UDim2.fromOffset(width, height)", HUD[implementation:first_call])
+        self.assertIn("for index, item in playButtons do", HUD[implementation:first_call])
+        self.assertNotIn("updatePlayOverlayLayout = function()", HUD[:declaration])
+
     def test_layout_rebuilds_active_tab_when_crossing_breakpoint(self):
         self.assertIn("if lastCompactLayout ~= nil and lastCompactLayout ~= compact and refreshActiveTab then", HUD)
         self.assertIn("refreshActiveTab()", HUD)
