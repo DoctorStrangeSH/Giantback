@@ -3294,6 +3294,54 @@ local function getCompanionGiftBiome(position)
     return nil
 end
 
+-- The Moth's first active gameplay talent is a small, server-authoritative
+-- restorative pulse. It only works while the Moth is equipped in Dusk.
+-- Mutation rarity improves the pulse slightly, never beyond a safe cap.
+local mothLunarMendReadyAt = {}
+local MOTH_LUNAR_MEND_COOLDOWN = 45
+local MOTH_LUNAR_MEND_BASE = 6
+local mothLunarMendMutationBonus = {
+    ["Необычный"] = 1,
+    ["Редкий"] = 2,
+    ["Эпический"] = 3,
+    ["Легендарный"] = 4,
+}
+
+task.spawn(function()
+    while task.wait(3) do
+        local now = os.clock()
+        for _, player in Players:GetPlayers() do
+            local readyAt = mothLunarMendReadyAt[player] or 0
+            if now >= readyAt and player:GetAttribute("Ready") == true
+                and player:GetAttribute("Moth") == true
+                and player:GetAttribute("Companion") == "Moth" then
+                local character = player.Character
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                if root and humanoid and humanoid.Health > 0
+                    and humanoid.Health < humanoid.MaxHealth
+                    and isPositionInsideBiome(root.Position, "Dusk") then
+                    local mutationRarity = player:GetAttribute("Companion_Moth_MutationRarity")
+                    local mutationBonus = mothLunarMendMutationBonus[mutationRarity] or 0
+                    local healAmount = math.min(MOTH_LUNAR_MEND_BASE + mutationBonus, 10)
+                    local beforeHealth = humanoid.Health
+                    humanoid.Health = math.min(humanoid.MaxHealth, beforeHealth + healAmount)
+                    local restored = math.max(0, humanoid.Health - beforeHealth)
+                    if restored > 0 then
+                        mothLunarMendReadyAt[player] = now + MOTH_LUNAR_MEND_COOLDOWN
+                        player:SetAttribute("MothLunarMendUntil", workspace:GetServerTimeNow() + 2.4)
+                        tip(player, "Лунная моль восстановила " .. tostring(math.floor(restored)) .. " ед. здоровья.")
+                    end
+                end
+            end
+        end
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    mothLunarMendReadyAt[player] = nil
+end)
+
 local function rollCompanionGift(biomeName, companionLevel, bondStage)
     local rewards = companionGiftRewardTables[biomeName]
     if not rewards then return nil end
