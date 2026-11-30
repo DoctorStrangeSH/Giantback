@@ -148,10 +148,49 @@ function CompanionActivity.new()
             worldInterest = target and target.interest or nil
         end
 
+        -- Companion discoveries are hints only: the player still gathers resources
+        -- through the existing server-validated ProximityPrompt and tool checks.
+        local resourceFound = false
+        if isLocal and not moving and now >= (activity.nextResourceCheckAt or 0) then
+            activity.nextResourceCheckAt = now + 0.65
+            local nearestNodeId = nil
+            local nearestDistance = 9
+            for _, area in workspace:GetChildren() do
+                local folders = {area:FindFirstChild("ResourceNodes")}
+                local glade = area.Name == "CombatTrainingGlade" and area:FindFirstChild("CrystalGrotto")
+                if glade then
+                    table.insert(folders, glade:FindFirstChild("ResourceNodes"))
+                    local echo = glade:FindFirstChild("CrystalEchoChamber")
+                    if echo then table.insert(folders, echo:FindFirstChild("ResourceNodes")) end
+                end
+                for _, folder in folders do
+                    if folder then
+                        for _, node in folder:GetChildren() do
+                            if node:IsA("Model") and node:GetAttribute("PrismSenseHidden") ~= true then
+                                local distance = (node:GetPivot().Position - companionPosition).Magnitude
+                                if distance < nearestDistance then
+                                    nearestDistance = distance
+                                    nearestNodeId = node:GetAttribute("ResourceNodeId") or node.Name
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            if nearestNodeId and nearestNodeId ~= activity.lastResourceNodeId
+                and now >= (activity.nextResourceAlertAt or 0) then
+                resourceFound = true
+                activity.lastResourceNodeId = nearestNodeId
+                activity.nextResourceAlertAt = now + 18
+            elseif not nearestNodeId then
+                activity.lastResourceNodeId = nil
+            end
+        end
+
         local idleSeconds = now - activity.idleSince
         local resting = not moving and idleSeconds >= 12
         local sleeping = not moving and idleSeconds >= 45
-        return resting, sleeping, sniff, attention, curious, playful, worldInterest
+        return resting, sleeping, sniff, attention, curious, playful, worldInterest, resourceFound
     end
 
     local function forget(owner)
