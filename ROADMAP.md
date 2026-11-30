@@ -1501,3 +1501,18 @@
 - [x] Add source-contract tests for validation, transaction snapshots, rollback and post-save progression.
 - [ ] Run GitHub Actions and resolve any failures.
 - [ ] Verify first-seed reward, each of the three caches, repeat cooldown, reconnect persistence and failed-save rollback in Roblox Studio.
+
+
+## Companion abilities 4.1.3.2 — Moon Moth Lunar Mend (30.11.2026)
+
+- [x] Add a server-authoritative restorative pulse for the equipped, owned Moon Moth.
+- [x] Restrict the ability to the Dusk biome using the existing biome-boundary helper.
+- [x] Restore 6 base health, with a small mutation-rarity bonus (+1/+2/+3/+4) capped at 10.
+- [x] Never heal above MaxHealth; do not start cooldown when the player is already at full health.
+- [x] Apply a 45-second per-player cooldown only after health was actually restored.
+- [x] Replicate a short-lived ability pulse attribute for the existing Moth animation burst.
+- [x] Clean up per-player cooldown state on PlayerRemoving.
+- [x] Add source-contract tests for eligibility, biome gating, heal cap, mutation scaling, cooldown and visual replication.
+- [ ] Run GitHub Actions and resolve any failures.
+- [ ] Verify actual health restoration, mutation tiers, cooldown and zone boundaries in Roblox Studio.
+- [ ] Confirm the pulse does not trigger when Moth is owned but not equipped, or outside Dusk.
