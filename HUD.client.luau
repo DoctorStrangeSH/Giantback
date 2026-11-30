@@ -1796,8 +1796,6 @@ local function renderPets()
                 prismButton.Activated:Connect(function()
                     if player:GetAttribute("Companion") == "CrystalWisp" then
                         event:FireServer("ActivatePrismSense")
-                    else
-                        tip("Сначала позови кристального светляка.")
                     end
                 end)
             end
