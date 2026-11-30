@@ -74,7 +74,7 @@ class HudResponsiveLayoutContractTests(unittest.TestCase):
         overlay = HUD.index('local playOverlay = Instance.new("Frame")')
         buttons = HUD.index("local playButtons = {}")
         implementation = HUD.index("updatePlayOverlayLayout = function()")
-        first_call = HUD.index("updatePlayOverlayLayout()")
+        first_call = HUD.index("updatePlayOverlayLayout()", implementation)
 
         self.assertLess(declaration, overlay)
         self.assertLess(overlay, buttons)
