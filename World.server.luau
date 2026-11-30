@@ -3495,6 +3495,88 @@ local function startFoxSearch(player)
     end
 end
 
+local prismSenseReadyAt = {}
+local PRISM_SENSE_BASE_DURATION = 18
+local PRISM_SENSE_COOLDOWN = 55
+local prismSenseMutationDurationBonus = {
+    ["Необычный"] = 0,
+    ["Редкий"] = 2,
+    ["Эпический"] = 4,
+    ["Легендарный"] = 6,
+}
+
+local function setPrismSenseWorldReveal(revealed)
+    local glade = workspace:FindFirstChild("CombatTrainingGlade")
+    local grotto = glade and glade:FindFirstChild("CrystalGrotto")
+    local nodes = grotto and grotto:FindFirstChild("ResourceNodes")
+    if not nodes then return end
+    for _, model in nodes:GetChildren() do
+        if model:IsA("Model") and model:GetAttribute("PrismSenseHidden") == true then
+            for _, descendant in model:GetDescendants() do
+                if descendant:IsA("BasePart") then
+                    local original = descendant:GetAttribute("PrismSenseOriginalTransparency")
+                    if revealed then
+                        if typeof(original) == "number" then descendant.Transparency = original end
+                    else
+                        descendant.Transparency = 1
+                    end
+                elseif descendant:IsA("ProximityPrompt") then
+                    descendant.Enabled = revealed
+                end
+            end
+        end
+    end
+end
+
+local function activatePrismSense(player)
+    local session = sessions[player]
+    if not session or player:GetAttribute("Ready") ~= true then return end
+    if not session.online then
+        return tip(player, "Призменное чутьё временно недоступно: профиль ещё не сохраняется.")
+    end
+    if player:GetAttribute("CrystalWisp") ~= true or player:GetAttribute("Companion") ~= "CrystalWisp" then
+        return tip(player, "Позови кристального светляка, чтобы он настроился на жилы.")
+    end
+    if player:GetAttribute("InCrystalGrotto") ~= true and player:GetAttribute("InCrystalEcho") ~= true then
+        return tip(player, "Призменное чутьё работает внутри Кристальной пещеры.")
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or humanoid.Health <= 0 then return end
+
+    local now = workspace:GetServerTimeNow()
+    local readyAt = prismSenseReadyAt[player] or 0
+    if now < readyAt then
+        return tip(player, "Светляку нужно ещё немного времени. Призменное чутьё скоро восстановится.")
+    end
+
+    local rarity = player:GetAttribute("Companion_CrystalWisp_MutationRarity")
+    local duration = PRISM_SENSE_BASE_DURATION + (prismSenseMutationDurationBonus[rarity] or 0)
+    local untilTime = now + duration
+    prismSenseReadyAt[player] = now + PRISM_SENSE_COOLDOWN
+    player:SetAttribute("PrismSenseUntil", untilTime)
+    player:SetAttribute("PrismSenseCooldownUntil", now + PRISM_SENSE_COOLDOWN)
+    setPrismSenseWorldReveal(true)
+    tip(player, "Призменное чутьё активно на " .. tostring(duration) .. " сек. Скрытые жилы теперь видны!")
+    task.delay(duration + 0.15, function()
+        local anyActive = false
+        local currentTime = workspace:GetServerTimeNow()
+        for _, other in Players:GetPlayers() do
+            if (tonumber(other:GetAttribute("PrismSenseUntil")) or 0) > currentTime then
+                anyActive = true
+                break
+            end
+        end
+        if not anyActive then setPrismSenseWorldReveal(false) end
+    end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    prismSenseReadyAt[player] = nil
+end)
+
 event.OnServerEvent:Connect(function(player, action, payload)
     if typeof(action) ~= "string" or not player:GetAttribute("Ready") then return end
 
@@ -3537,6 +3619,11 @@ local function claimCrystalRelicSetReward(player)
     session.economyBusy = false
     tip(player, "Коллекция собрана! Ты получил 150 монет за три древние реликвии.")
 end
+
+    if action == "ActivatePrismSense" then
+        activatePrismSense(player)
+        return
+    end
 
     if action == "ClaimDailyQuests" then
         claimDailyQuestReward(player)
