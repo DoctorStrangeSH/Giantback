@@ -1776,9 +1776,33 @@ local function renderPets()
                 or selectedPet.id == "HarvestSprite" and "Благословение урожая: ускоряет рост культур на твоей ферме."
                 or selectedPet.id == "BrambleBun" and "Колючий оберег: снижает урон от опасностей в подземельях."
                 or selectedPet.id == "MossTurtle" and "Тихая гавань: постепенно восстанавливает здоровье в Роще."
-                or (selectedPet.id == "Glowcap" or selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
+                or selectedPet.id == "Glowcap" and "Фонарь Светошляпа: освещает Сумерки и раскрывает близкие ловушки Хранилища корней."
+                or (selectedPet.id == "Dewdrop" or selectedPet.id == "Starling") and "Фестивальный спутник: развивай дружбу и открывай характер."
                 or "Призменное чутьё: помогает находить скрытые кристальные жилы."
             addInfo("ТАЛАНТ", owned and talentText or "Талант откроется после знакомства.", 54)
+
+            if selectedPet.id == "Glowcap" and owned then
+                local lanternCard = card(body, "GlowcapLanternCard", 88)
+                lanternCard.BackgroundColor3 = Color3.fromRGB(221, 241, 220)
+                label(lanternCard, "GlowcapLanternTitle", "ФОНАРЬ СВЕТОШЛЯПА",
+                    UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 8), 11, palette.ink, Enum.Font.GothamBlack)
+                local lanternHint = label(lanternCard, "GlowcapLanternHint",
+                    "На 12 секунд освещает Сумерки. В Хранилище корней подсвечивает близкие ловушки. Радиус зависит от мутации. Перезарядка — 60 секунд.",
+                    UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 29), 9, palette.muted)
+                lanternHint.TextWrapped = true
+                lanternHint.TextYAlignment = Enum.TextYAlignment.Top
+                local lanternButton = button(lanternCard, "ActivateGlowcapLantern",
+                    player:GetAttribute("Companion") == "Glowcap" and "ЗАЖЕЧЬ ФОНАРЬ" or "СНАЧАЛА ПОЗОВИ СВЕТОШЛЯПА",
+                    UDim2.new(1, -24, 0, 25), UDim2.new(0, 12, 1, -31), palette.forest)
+                lanternButton.TextSize = 10
+                lanternButton.Active = player:GetAttribute("Companion") == "Glowcap"
+                lanternButton.AutoButtonColor = lanternButton.Active
+                lanternButton.Activated:Connect(function()
+                    if player:GetAttribute("Companion") == "Glowcap" then
+                        event:FireServer("ActivateGlowcapLantern")
+                    end
+                end)
+            end
 
             if selectedPet.id == "MossTurtle" and owned then
                 local shelterCard = card(body, "MossTurtleShelterCard", 88)
